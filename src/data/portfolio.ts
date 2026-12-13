@@ -241,39 +241,6 @@ export const projectItems: ProjectItem[] = [
     repoUrl: "https://github.com/Prithvikatkar17/ai-attendance-system",
     status: "shipped",
   },
-  {
-    id: "rheo-kinetix",
-    title: "Rheo / KinetiX",
-    category: "ML & Computer Vision",
-    summary:
-      "Real-time push-up form and fatigue telemetry pipeline using kinematic feature engineering, XGBoost with SHAP explainability, and a binary FastAPI WebSocket bridge.",
-    stack: [
-      "Python",
-      "XGBoost",
-      "SHAP",
-      "FastAPI",
-      "WebSockets",
-      "Computer Vision",
-    ],
-    highlights: [
-      "Kinematic feature extraction with SHAP model explainability",
-      "Low-overhead binary FastAPI WebSocket telemetry bridge",
-    ],
-    status: "active",
-  },
-  {
-    id: "aarogya-click",
-    title: "Aarogya Click",
-    category: "Systems & Full-Stack",
-    summary:
-      'Multilingual symptom communication interface ("Tap. Show. Get Help.") supporting Marathi, Hindi, and English for accessible clinical triage.',
-    stack: ["Web", "Multilingual UX", "Marathi / Hindi / English"],
-    highlights: [
-      "Zero-typing visual symptom selection for clinical triage",
-      "Tri-lingual Marathi, Hindi, and English interface",
-    ],
-    status: "shipped",
-  },
 ];
 
 export const engineeringLog: EngineeringLog = {

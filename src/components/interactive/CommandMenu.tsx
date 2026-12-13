@@ -5,6 +5,7 @@ import {
   Check,
   Code2,
   Copy,
+  Cpu,
   ExternalLink,
   FileText,
   FolderGit2,
@@ -13,6 +14,7 @@ import {
   Mail,
   Terminal,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   Command,
   CommandDialog,
@@ -70,15 +72,16 @@ export function CommandMenu() {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const copyValue = async (key: string, value: string) => {
+  const copyValue = async (key: string, label: string, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
+      toast.success(`${label} copied to clipboard`);
       window.setTimeout(() => {
         setCopiedKey((current) => (current === key ? null : current));
       }, 1800);
     } catch {
-      // Clipboard API unavailable in non-secure or restricted context
+      toast.error("Clipboard unavailable in this browser context");
     }
   };
 
@@ -91,7 +94,7 @@ export function CommandMenu() {
         open={open}
         onOpenChange={setOpen}
         title="Command Palette"
-        description="Jump to sections, open links, or copy contact details."
+        description="Jump to sections, inspect flagship systems, open links, or copy contact details."
       >
         <Command className="bg-popover text-popover-foreground">
           <CommandInput placeholder="Type a command or search..." />
@@ -108,10 +111,22 @@ export function CommandMenu() {
                 <span>Flagship Case Studies</span>
                 <CommandShortcut>#flagship</CommandShortcut>
               </CommandItem>
-              <CommandItem onSelect={() => navigateToSection("projects")}>
+              <CommandItem onSelect={() => navigateToSection("flagship-drishti")}>
+                <Cpu className="size-4" />
+                <span>Jump to DRISHTI AST Architecture</span>
+                <CommandShortcut>DRISHTI</CommandShortcut>
+              </CommandItem>
+              <CommandItem onSelect={() => navigateToSection("flagship-orbit")}>
+                <Terminal className="size-4" />
+                <span>Jump to ORBIT Workspace Architecture</span>
+                <CommandShortcut>ORBIT</CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                onSelect={() => navigateToSection("project-rag-cache-gateway")}
+              >
                 <FolderGit2 className="size-4" />
-                <span>Projects Index</span>
-                <CommandShortcut>#projects</CommandShortcut>
+                <span>RAG Cache Gateway &amp; Attendly</span>
+                <CommandShortcut>#03-04</CommandShortcut>
               </CommandItem>
               <CommandItem onSelect={() => navigateToSection("engineering-log")}>
                 <Code2 className="size-4" />
@@ -122,7 +137,9 @@ export function CommandMenu() {
             <CommandSeparator />
             <CommandGroup heading="Quick Actions">
               <CommandItem
-                onSelect={() => void copyValue("email", profileMetadata.email)}
+                onSelect={() =>
+                  void copyValue("email", "Email address", profileMetadata.email)
+                }
               >
                 {copiedKey === "email" ? (
                   <Check className="size-4" />
@@ -138,7 +155,11 @@ export function CommandMenu() {
               </CommandItem>
               <CommandItem
                 onSelect={() =>
-                  void copyValue("GitHub URL", profileMetadata.links.github.href)
+                  void copyValue(
+                    "GitHub URL",
+                    "GitHub URL",
+                    profileMetadata.links.github.href
+                  )
                 }
               >
                 {copiedKey === "GitHub URL" ? (
