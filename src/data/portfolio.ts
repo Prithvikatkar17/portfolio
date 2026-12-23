@@ -7,12 +7,12 @@ import type {
 
 export const profileMetadata: ProfileMetadata = {
   name: "Prithviraj Katkar",
-  role: "Computer Engineering Undergrad — Systems, Full-Stack & AI/ML Engineering",
-  institution: "PVGCOETM, Pune (SPPU 2024 Pattern, CGPA 8.1/10)",
+  role: "Computer Engineering Undergraduate (B.E., 2024–2028) — AI/ML Systems, Local-First Desktop Apps & Developer Tools",
+  institution: "PVGCOETM, Pune (SPPU)",
   location: "Pune, India",
   summary:
-    "Third-year B.E. Computer Engineering student at PVGCOETM, Pune (SPPU 2024 Pattern, CGPA 8.1/10), building local-first software, AST-aware code intelligence, and low-latency retrieval systems from first principles.",
-  availability: "B.E. Computer Engineering (3rd Year)",
+    "Computer Engineering undergraduate (B.E., 2024–2028) at PVGCOETM, Pune (SPPU, CGPA 8.1/10) — building AI/ML systems, local-first desktop apps, and developer tools from first principles.",
+  availability: "B.E. Computer Engineering (2024–2028)",
   // Email placeholder — edit if needed
   email: "prithvikatkar6517@gmail.com",
   resumePath: "/resume.pdf",
@@ -40,56 +40,56 @@ export const flagshipCaseStudies: FlagshipCaseStudy[] = [
     slug: "drishti",
     title: 'DRISHTI (दृष्टि) — "See Beyond the Code"',
     tagline:
-      "AST-aware AI codebase exploration and dual-mode architectural intelligence engine",
+      "AI-powered GitHub codebase exploration platform for structural understanding of repositories",
     problem:
-      "Standard naive text-chunking RAG breaks across function boundaries and fails to capture structural dependencies in multi-language repositories.",
+      "Naive text-chunking RAG breaks across function boundaries and misses structural dependencies across multi-language repositories.",
     architectureNodes: [
       {
-        id: "ingestion",
-        label: "Repository Ingestion",
+        id: "github-repo",
+        label: "GitHub Repo",
         layer: "edge",
         tech: "Git / Local FS",
         detail:
-          "Clones and filters source files across 8 programming languages, isolating indexable source trees from build artifacts and lockfiles.",
+          "Clones and filters source files across 8 programming languages, isolating indexable source trees from build artifacts.",
       },
       {
         id: "ast-chunker",
-        label: "AST-Aware Chunker",
+        label: "Tree-sitter AST Chunker",
         layer: "worker",
         tech: "Tree-sitter",
         detail:
-          "Parses concrete syntax trees to extract intact functions, classes, and structural boundaries instead of arbitrary token slices.",
+          "Parses concrete syntax trees across 8 languages to extract intact functions, classes, and structural boundaries.",
       },
       {
-        id: "embedding-index",
-        label: "Code Embedding & Index",
-        layer: "storage",
-        tech: "Jina Embeddings v2 + FAISS",
-        detail:
-          "Generates 768-dimensional code-specialized embeddings (jinaai/jina-embeddings-v2-base-code) indexed in FAISS alongside SQLite metadata persistence.",
-      },
-      {
-        id: "architecture-engine",
-        label: "Dual-Mode Architecture Engine",
+        id: "jina-embeddings",
+        label: "Jina 768-d Embeddings",
         layer: "service",
-        tech: "FastAPI + Mermaid",
+        tech: "jina-embeddings-v2-base-code",
         detail:
-          "Synthesizes structural dependency graphs and interactive system diagrams from parsed AST relationships.",
+          "Generates 768-dimensional code-specialized embeddings preserving semantic and syntactic structure.",
       },
       {
-        id: "streaming-workspace",
-        label: "Streaming Workspace",
-        layer: "client",
-        tech: "Next.js 16 + SSE",
+        id: "sqlite-faiss",
+        label: "SQLite + FAISS",
+        layer: "storage",
+        tech: "FAISS + SQLite",
         detail:
-          "Delivers real-time Server-Sent Events token streaming into a high-contrast monochrome exploration interface.",
+          "Indexes code vectors inside a self-contained SQLite-backed FAISS vector store with metadata persistence.",
+      },
+      {
+        id: "diagram-sse",
+        label: "Dual-Mode Diagram Engine & SSE Stream",
+        layer: "client",
+        tech: "FastAPI + Mermaid + SSE",
+        detail:
+          "Serves system, offline deterministic AST dependency, and sequence diagrams alongside live SSE token streaming.",
       },
     ],
     architectureEdges: [
-      { from: "ingestion", to: "ast-chunker", protocol: "Source Tree" },
-      { from: "ast-chunker", to: "embedding-index", protocol: "AST Nodes" },
-      { from: "embedding-index", to: "architecture-engine", protocol: "Top-K + Graph" },
-      { from: "architecture-engine", to: "streaming-workspace", protocol: "SSE" },
+      { from: "github-repo", to: "ast-chunker", protocol: "Source Tree" },
+      { from: "ast-chunker", to: "jina-embeddings", protocol: "AST Nodes" },
+      { from: "jina-embeddings", to: "sqlite-faiss", protocol: "768-d Vectors" },
+      { from: "sqlite-faiss", to: "diagram-sse", protocol: "Top-K + Graph" },
     ],
     techStack: [
       "Next.js 16",
@@ -97,10 +97,8 @@ export const flagshipCaseStudies: FlagshipCaseStudy[] = [
       "Tailwind CSS v4",
       "FastAPI",
       "Tree-sitter",
-      "Jina Embeddings (768d)",
       "FAISS",
       "SQLite",
-      "SSE",
     ],
     keyTradeoffs: [
       {
@@ -109,9 +107,9 @@ export const flagshipCaseStudies: FlagshipCaseStudy[] = [
           "Preserves syntactic scope across functions and classes, preventing broken context windows and reducing retrieval hallucination.",
       },
       {
-        decision: "FAISS vector search paired with local SQLite state",
+        decision: "SQLite-backed FAISS vector store over managed vector DBs",
         rationale:
-          "Delivers zero-cost, self-contained persistence and fast local retrieval without external managed vector database dependencies.",
+          "Delivers zero-cost, self-contained persistence and fast local retrieval without external infrastructure dependencies.",
       },
     ],
     metrics: [
@@ -125,76 +123,75 @@ export const flagshipCaseStudies: FlagshipCaseStudy[] = [
     slug: "orbit",
     title: "ORBIT — Local-First Personal Workspace",
     tagline:
-      "Offline-first workspace and desktop environment engineered for zero-latency execution",
+      "Privacy-focused Windows desktop workspace for tasks, habits, calendar events, reminders, expenses, and notes — 100% offline with zero cloud lock-in",
     problem:
-      "Cloud-heavy productivity tools introduce network latency, mandatory subscriptions, and vendor lock-in for personal notes, tasks, and engineering workflows.",
+      "Cloud-heavy productivity tools introduce network latency, mandatory subscriptions, and vendor lock-in for personal workflows.",
     architectureNodes: [
       {
-        id: "keyboard-ui",
-        label: "Keyboard-First UI",
+        id: "electron-ui",
+        label: "Electron + Next.js 16 UI",
         layer: "client",
-        tech: "Next.js 16 + shadcn/ui + dnd-kit",
+        tech: "Electron + Next.js 16",
         detail:
-          "Monochrome workspace with global command shortcuts, drag-and-drop organization, and strict Zod schema validation.",
+          "Keyboard-first workspace packaged as ORBIT-Setup-1.0.0.exe (Windows NSIS installer) alongside web build capability.",
       },
       {
-        id: "reactive-store",
-        label: "Client State & Reactive Store",
+        id: "state-validation",
+        label: "Zustand + Zod Layer",
         layer: "worker",
-        tech: "Zustand + Dexie.js",
+        tech: "Zustand + Zod",
         detail:
-          "Instant optimistic UI mutations backed by IndexedDB for sub-millisecond local reads and offline resilience.",
+          "Optimistic state transitions guarded by strict runtime Zod schema validation at every storage boundary.",
       },
       {
-        id: "relational-persistence",
-        label: "Relational Local Persistence",
-        layer: "storage",
-        tech: "SQLite + Drizzle ORM",
-        detail:
-          "Structured local database layer ensuring durable storage, type-safe queries, and deterministic migrations.",
-      },
-      {
-        id: "desktop-runtime",
-        label: "Desktop Runtime Packaging",
+        id: "dexie-indexeddb",
+        label: "Dexie.js (IndexedDB)",
         layer: "service",
-        tech: "Electron",
+        tech: "Dexie.js",
         detail:
-          "Packaged as a standalone Windows desktop executable (ORBIT-Setup-1.0.0.exe) alongside web capability.",
+          "Instant reactive local cache powering sub-millisecond offline reads and zero-latency mutations across all modules.",
+      },
+      {
+        id: "sqlite-wal",
+        label: "SQLite WAL Vault",
+        layer: "storage",
+        tech: "SQLite WAL + Drizzle ORM",
+        detail:
+          "Durable Write-Ahead Logging relational vault managed via Drizzle ORM for crash-safe persistence and deterministic migrations.",
       },
     ],
     architectureEdges: [
-      { from: "keyboard-ui", to: "reactive-store", protocol: "Optimistic Actions" },
-      { from: "reactive-store", to: "relational-persistence", protocol: "Drizzle / SQL" },
-      { from: "relational-persistence", to: "desktop-runtime", protocol: "Electron IPC" },
+      { from: "electron-ui", to: "state-validation", protocol: "User Actions" },
+      { from: "state-validation", to: "dexie-indexeddb", protocol: "Validated Write" },
+      { from: "dexie-indexeddb", to: "sqlite-wal", protocol: "IPC Sync" },
     ],
     techStack: [
+      "Electron",
       "Next.js 16",
       "TypeScript",
       "Tailwind CSS v4",
       "Dexie.js",
-      "SQLite",
+      "SQLite WAL",
       "Drizzle ORM",
       "Zustand",
       "Zod",
-      "dnd-kit",
-      "Electron",
     ],
     keyTradeoffs: [
       {
-        decision: "Local-first IndexedDB / SQLite persistence over cloud-first sync",
+        decision: "Dual persistence (Dexie.js IndexedDB + SQLite WAL vault)",
         rationale:
-          "Guarantees offline availability and instant interaction latency with zero mandatory server round-trips.",
+          "Combines reactive zero-latency UI updates with durable, crash-safe relational storage inside Electron.",
       },
       {
-        decision: "Strict Zod runtime validation at storage boundaries",
+        decision: "100% offline local-first architecture with Zod validation",
         rationale:
-          "Keeps local schemas reliable and prevents silent corruption across desktop and web upgrades.",
+          "Eliminates cloud lock-in and network round-trips while keeping local schemas safe across upgrades.",
       },
     ],
     metrics: [
       { label: "Release", value: "v1.0.0 Released" },
       { label: "Test Suite", value: "489 Passing Tests" },
-      { label: "Targets", value: "Desktop + Web" },
+      { label: "Installer", value: "ORBIT-Setup-1.0.0.exe" },
     ],
     repoUrl: "https://github.com/Prithvikatkar17/orbit",
   },
@@ -206,17 +203,18 @@ export const projectItems: ProjectItem[] = [
     title: "RAG Cache Gateway",
     category: "AI & Retrieval",
     summary:
-      "Semantic caching gateway built with FastAPI and Redis Stack combining exact-hash lookup, dense vector similarity, and hybrid BM25 + vector retrieval to cut redundant LLM inference latency.",
+      "Semantic caching gateway for Retrieval-Augmented Generation pipelines to serve repeated semantic queries and slash LLM inference latency.",
     stack: [
       "FastAPI",
       "Redis Stack",
-      "BM25",
-      "SentenceTransformers",
       "Python",
+      "Sentence-Transformers",
+      "Locust",
     ],
     highlights: [
-      "Exact-hash + dense vector similarity cache tiering",
-      "Hybrid BM25 and dense retrieval fallback",
+      "Multi-layer exact + semantic caching (0.90 cosine similarity threshold, 300s TTL) powered by Redis Stack and all-MiniLM-L6-v2 (384-dim float32 embeddings).",
+      "Hybrid retrieval fusing BM25 and vector KNN via Reciprocal Rank Fusion (RRF, k=60).",
+      "Async non-blocking embedding execution (asyncio.to_thread) and load-tested with Locust.",
     ],
     status: "shipped",
   },
@@ -225,18 +223,17 @@ export const projectItems: ProjectItem[] = [
     title: "Attendly",
     category: "ML & Computer Vision",
     summary:
-      "Multimodal student attendance system fusing facial embeddings (dlib) and speaker verification embeddings (Resemblyzer) with QR-code session enrollment.",
+      "Dual-biometric student attendance verification system deployed on Streamlit Community Cloud.",
     stack: [
       "Python",
       "dlib",
       "Resemblyzer",
+      "Supabase (PostgreSQL)",
       "Streamlit",
-      "Supabase",
-      "PostgreSQL",
     ],
     highlights: [
-      "Dual-biometric facial + speaker embedding verification",
-      "QR-code session enrollment backed by Supabase PostgreSQL",
+      "Combines facial embeddings (dlib) and speaker voice embeddings (Resemblyzer) for two-factor biometric verification.",
+      "Persistent student registry and attendance logs backed by Supabase (PostgreSQL).",
     ],
     repoUrl: "https://github.com/Prithvikatkar17/ai-attendance-system",
     status: "shipped",
@@ -249,14 +246,14 @@ export const engineeringLog: EngineeringLog = {
       platform: "LeetCode",
       metricLabel: "Problems Solved",
       value: "200+",
-      note: "Clean pointer, array, tree, and DP patterns without relying on HashMap shortcuts.",
+      note: "Prith_katkar · Java DSA Journey — clean pointer, array, tree, and dynamic programming patterns.",
       profileUrl: "https://leetcode.com/u/Prith_katkar",
     },
     {
       platform: "Java DSA Journey",
       metricLabel: "Structured Repository",
       value: "java-dsa-journey",
-      note: "Pattern-indexed solutions in Prithvikatkar17/java-dsa-journey.",
+      note: "Pattern-indexed Java solutions in Prithvikatkar17/java-dsa-journey.",
       profileUrl: "https://github.com/Prithvikatkar17/java-dsa-journey",
     },
   ],
@@ -278,10 +275,10 @@ export const engineeringLog: EngineeringLog = {
   ],
   certifications: [
     {
-      title: "B.E. Computer Engineering",
-      issuer: "PVGCOETM, Pune (SPPU 2024 Pattern)",
+      title: "B.E. Computer Engineering (2024–2028)",
+      issuer: "PVGCOETM, Pune (SPPU)",
       year: "CGPA 8.1/10",
-      detail: "Third-year undergraduate coursework in systems, algorithms, and software engineering.",
+      detail: "Undergraduate coursework in systems, algorithms, and software engineering.",
     },
     {
       title: "5-Month AI & ML Certification",

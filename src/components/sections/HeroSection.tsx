@@ -1,155 +1,113 @@
 "use client";
 
-import * as React from "react";
-import { ArrowUpRight, Check, Copy, FileText } from "lucide-react";
-import { useReducedMotion } from "motion/react";
-import { toast } from "sonner";
-import LightPillar from "@/components/LightPillar";
-import { MagneticButton } from "@/components/ui/craft/MagneticButton";
-import { TextReveal } from "@/components/ui/craft/TextReveal";
-import { Spotlight } from "@/components/ui/spotlight-new";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { dispatchCommandMenuToggle } from "@/components/interactive/CommandMenu";
 import { profileMetadata } from "@/data/portfolio";
 
-export function HeroSection() {
-  const { name, role, summary, links, resumePath, email } = profileMetadata;
-  const prefersReducedMotion = useReducedMotion();
-  const [copiedEmail, setCopiedEmail] = React.useState(false);
+// Swap this to "/portrait.jpg" after placing your own photo in /public
+const HERO_PORTRAIT_URL =
+  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1800&q=85";
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopiedEmail(true);
-      toast.success("Email copied to clipboard");
-      window.setTimeout(() => setCopiedEmail(false), 1800);
-    } catch {
-      toast.error("Clipboard unavailable");
-    }
-  };
+const HEADLINE_LINES = ["PRITHVIRAJ", "KATKAR"] as const;
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
+
+export function HeroSection() {
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section
       id="hero"
-      className="relative flex min-h-[88vh] items-center overflow-hidden py-20"
+      className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#0E0E0E]"
     >
-      {/* WebGL LightPillar + Aceternity Spotlight */}
+      {/* Full-bleed moody portrait background */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={HERO_PORTRAIT_URL}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top grayscale contrast-115 brightness-[0.62]"
+      />
+
+      {/* Top subtle vignette for overlay navbar legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <LightPillar
-          topColor="#38BDF8"
-          bottomColor="#6366F1"
-          intensity={0.62}
-          rotationSpeed={0.24}
-          interactive={true}
-          clickPulse={true}
-          glowAmount={0.0045}
-          pillarWidth={2.8}
-          pillarHeight={0.42}
-          noiseIntensity={0.18}
-          quality="medium"
-          paused={Boolean(prefersReducedMotion)}
-          className="opacity-75"
-        />
-        <Spotlight
-          gradientFirst="radial-gradient(68.54% 68.72% at 55.02% 31.46%, rgba(56, 189, 248, 0.14) 0, rgba(99, 102, 241, 0.05) 50%, rgba(56, 189, 248, 0) 80%)"
-          gradientSecond="radial-gradient(50% 50% at 50% 50%, rgba(56, 189, 248, 0.08) 0, rgba(99, 102, 241, 0.03) 80%, transparent 100%)"
-          gradientThird="radial-gradient(50% 50% at 50% 50%, rgba(248, 250, 252, 0.05) 0, rgba(56, 189, 248, 0.02) 80%, transparent 100%)"
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,#0B0F1A_88%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0B0F1A] to-transparent" />
-      </div>
+        className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#0E0E0E]/75 via-[#0E0E0E]/30 to-transparent"
+      />
 
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-6">
-        <div className="max-w-3xl space-y-7">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/25 bg-slate-900/60 px-4 py-1.5 font-mono text-xs text-slate-200 shadow-[0_0_24px_rgba(56,189,248,0.12)] backdrop-blur-xl">
-            <span
-              className="size-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38BDF8]"
-              aria-hidden="true"
-            />
-            <span>Pune, India • B.E. Computer Engineering • CGPA 8.1/10</span>
-          </div>
+      {/* Bottom editorial fade into #0E0E0E canvas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/65 to-transparent"
+      />
 
-          <div className="space-y-4">
-            <TextReveal
-              as="h1"
-              text={name}
-              className="text-5xl font-semibold tracking-tight sm:text-7xl"
-              wordClassName="bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent"
-            />
-            <p className="font-mono text-xs tracking-tight text-sky-400 sm:text-sm">
-              {role}
-            </p>
-            <p className="max-w-2xl text-base leading-relaxed text-slate-300/90 sm:text-lg">
-              {summary}
-            </p>
-          </div>
+      {/* Subtle film-grain print-editorial overlay */}
+      <div
+        aria-hidden="true"
+        className="hero-grain pointer-events-none absolute inset-0 opacity-[0.04]"
+      />
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <MagneticButton>
-              <a
-                href={resumePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-sky-400/50 bg-sky-400/15 px-5 text-xs font-medium text-white shadow-[0_0_24px_rgba(56,189,248,0.18)] backdrop-blur-md transition-colors hover:bg-sky-400/25"
-              >
-                <FileText className="size-3.5 text-sky-300" aria-hidden="true" />
-                Resume
-              </a>
-            </MagneticButton>
-
-            <MagneticButton>
-              <a
-                href={links.github.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/60 px-4 text-xs font-medium text-slate-100 backdrop-blur-xl transition-colors hover:border-sky-400/40 hover:text-white"
-              >
-                {links.github.label}
-                <ArrowUpRight className="size-3.5 text-slate-400" aria-hidden="true" />
-              </a>
-            </MagneticButton>
-
-            <MagneticButton>
-              <a
-                href={links.linkedin.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/60 px-4 text-xs font-medium text-slate-100 backdrop-blur-xl transition-colors hover:border-sky-400/40 hover:text-white"
-              >
-                {links.linkedin.label}
-                <ArrowUpRight className="size-3.5 text-slate-400" aria-hidden="true" />
-              </a>
-            </MagneticButton>
-
-            {links.leetcode ? (
-              <MagneticButton>
-                <a
-                  href={links.leetcode.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/60 px-4 text-xs font-medium text-slate-100 backdrop-blur-xl transition-colors hover:border-sky-400/40 hover:text-white"
+      {/* Lower-third editorial typography */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-32 pb-10 sm:px-10 md:px-14 md:pb-14">
+        <h1 className="font-display text-[clamp(2.8rem,8.5vw,7.5rem)] leading-[0.9] font-bold tracking-[-0.04em] text-[#F4F2EE] uppercase">
+          {HEADLINE_LINES.map((line, index) => (
+            <span key={line} className="block overflow-hidden pb-[0.04em]">
+              {prefersReducedMotion ? (
+                <span className="block">{line}</span>
+              ) : (
+                <motion.span
+                  initial={{ y: "110%" }}
+                  animate={{ y: "0%" }}
+                  transition={{
+                    duration: 0.78,
+                    delay: index * 0.09,
+                    ease: EDITORIAL_EASE,
+                  }}
+                  className="block will-change-transform"
                 >
-                  {links.leetcode.label}
-                  <ArrowUpRight className="size-3.5 text-slate-400" aria-hidden="true" />
-                </a>
-              </MagneticButton>
-            ) : null}
+                  {line}
+                </motion.span>
+              )}
+            </span>
+          ))}
+        </h1>
 
-            <MagneticButton>
-              <button
-                type="button"
-                onClick={() => void handleCopyEmail()}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/10 bg-slate-900/45 px-4 font-mono text-xs text-slate-300 backdrop-blur-xl transition-colors hover:border-sky-400/40 hover:text-white"
-              >
-                {copiedEmail ? (
-                  <Check className="size-3.5 text-sky-400" aria-hidden="true" />
-                ) : (
-                  <Copy className="size-3.5 text-slate-400" aria-hidden="true" />
-                )}
-                <span>{copiedEmail ? "Copied" : "Copy Email"}</span>
-              </button>
-            </MagneticButton>
+        {/* Bottom metadata strip & minimal action buttons */}
+        <div className="mt-8 flex flex-col justify-between gap-6 border-t border-[#262624] pt-6 lg:flex-row lg:items-end">
+          <p className="max-w-xl font-mono text-[11px] leading-relaxed tracking-[0.08em] text-[#9A9893] uppercase sm:text-xs">
+            COMPUTER ENGINEERING · PVGCOETM PUNE — AI SYSTEMS, LOCAL-FIRST APPS
+            &amp; DEV TOOLS
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="#flagship"
+              className="inline-flex h-10 items-center gap-2 bg-[#F4F2EE] px-4 font-mono text-[11px] font-medium tracking-[0.08em] text-[#0E0E0E] uppercase transition-opacity hover:opacity-85"
+            >
+              <span>View Selected Work</span>
+              <ArrowDown className="size-3.5" aria-hidden="true" />
+            </a>
+
+            <button
+              type="button"
+              onClick={dispatchCommandMenuToggle}
+              className="inline-flex h-10 items-center gap-2 border border-[#262624] bg-[#151514]/90 px-4 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase transition-colors hover:border-[#4A4945]"
+            >
+              <span>Command</span>
+              <kbd className="border border-[#262624] bg-[#0E0E0E] px-1.5 py-0.5 text-[10px] leading-none text-[#9A9893]">
+                ⌘K
+              </kbd>
+            </button>
+
+            <a
+              href={profileMetadata.links.github.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-1.5 border border-[#262624] bg-transparent px-4 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase transition-colors hover:border-[#4A4945] hover:bg-[#151514]/70"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight className="size-3.5 text-[#9A9893]" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>

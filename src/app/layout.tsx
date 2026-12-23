@@ -1,16 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/ui/craft/SmoothScrollProvider";
 import { profileMetadata } from "@/data/portfolio";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -31,12 +37,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`dark ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-[#0B0F1A] text-[#F8FAFC]">
+      <body className="min-h-full flex flex-col bg-[#0E0E0E] text-[#F4F2EE]">
         <a
           href="#main-content"
-          className="skip-link fixed top-3 left-3 z-50 rounded-md border border-white/15 bg-slate-900/90 px-3 py-1.5 font-mono text-xs text-slate-100 backdrop-blur-md"
+          className="skip-link fixed top-3 left-3 z-50 border border-[#262624] bg-[#151514] px-3 py-1.5 font-mono text-xs uppercase tracking-[0.08em] text-[#F4F2EE]"
         >
           Skip to main content
         </a>

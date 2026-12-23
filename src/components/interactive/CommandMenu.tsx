@@ -29,9 +29,16 @@ import {
 import { profileMetadata } from "@/data/portfolio";
 
 export const COMMAND_MENU_TOGGLE_EVENT = "toggle-command-menu";
+export const OPEN_PROJECT_DRAWER_EVENT = "open-project-drawer";
 
 export function dispatchCommandMenuToggle() {
   window.dispatchEvent(new CustomEvent(COMMAND_MENU_TOGGLE_EVENT));
+}
+
+export function dispatchOpenProjectDrawer(projectId: string) {
+  window.dispatchEvent(
+    new CustomEvent<string>(OPEN_PROJECT_DRAWER_EVENT, { detail: projectId })
+  );
 }
 
 export function CommandMenu() {
@@ -67,6 +74,17 @@ export function CommandMenu() {
     }
   };
 
+  const openDrawerForProject = (projectId: string) => {
+    setOpen(false);
+    dispatchOpenProjectDrawer(projectId);
+    window.setTimeout(() => {
+      const element = document.getElementById(projectId);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 40);
+  };
+
   const openExternal = (url: string) => {
     setOpen(false);
     window.open(url, "_blank", "noopener,noreferrer");
@@ -94,7 +112,7 @@ export function CommandMenu() {
         open={open}
         onOpenChange={setOpen}
         title="Command Palette"
-        description="Jump to sections, inspect flagship systems, open links, or copy contact details."
+        description="Jump to sections, open any project architecture drawer, or copy profile links."
       >
         <Command className="bg-popover text-popover-foreground">
           <CommandInput placeholder="Type a command or search..." />
@@ -103,35 +121,58 @@ export function CommandMenu() {
             <CommandGroup heading="Navigation">
               <CommandItem onSelect={() => navigateToSection("hero")}>
                 <Terminal className="size-4" />
-                <span>Overview</span>
+                <span>Hero / Overview</span>
                 <CommandShortcut>#hero</CommandShortcut>
               </CommandItem>
               <CommandItem onSelect={() => navigateToSection("flagship")}>
                 <Layers className="size-4" />
-                <span>Flagship Case Studies</span>
+                <span>Flagship Projects</span>
                 <CommandShortcut>#flagship</CommandShortcut>
-              </CommandItem>
-              <CommandItem onSelect={() => navigateToSection("flagship-drishti")}>
-                <Cpu className="size-4" />
-                <span>Jump to DRISHTI AST Architecture</span>
-                <CommandShortcut>DRISHTI</CommandShortcut>
-              </CommandItem>
-              <CommandItem onSelect={() => navigateToSection("flagship-orbit")}>
-                <Terminal className="size-4" />
-                <span>Jump to ORBIT Workspace Architecture</span>
-                <CommandShortcut>ORBIT</CommandShortcut>
               </CommandItem>
               <CommandItem
                 onSelect={() => navigateToSection("project-rag-cache-gateway")}
               >
                 <FolderGit2 className="size-4" />
-                <span>RAG Cache Gateway &amp; Attendly</span>
+                <span>Systems (RAG Cache Gateway &amp; Attendly)</span>
                 <CommandShortcut>#03-04</CommandShortcut>
               </CommandItem>
               <CommandItem onSelect={() => navigateToSection("engineering-log")}>
                 <Code2 className="size-4" />
-                <span>Engineering Log</span>
-                <CommandShortcut>#log</CommandShortcut>
+                <span>Proof-of-Work Ledger</span>
+                <CommandShortcut>#ledger</CommandShortcut>
+              </CommandItem>
+            </CommandGroup>
+            <CommandSeparator />
+            <CommandGroup heading="Open Architecture Drawer">
+              <CommandItem
+                onSelect={() => openDrawerForProject("flagship-drishti")}
+              >
+                <Cpu className="size-4" />
+                <span>DRISHTI (दृष्टि) — Architecture Drawer</span>
+                <CommandShortcut>Open</CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                onSelect={() => openDrawerForProject("flagship-orbit")}
+              >
+                <Layers className="size-4" />
+                <span>ORBIT — Architecture Drawer</span>
+                <CommandShortcut>Open</CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                onSelect={() =>
+                  openDrawerForProject("project-rag-cache-gateway")
+                }
+              >
+                <FolderGit2 className="size-4" />
+                <span>RAG Cache Gateway — Architecture Drawer</span>
+                <CommandShortcut>Open</CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                onSelect={() => openDrawerForProject("project-attendly")}
+              >
+                <FolderGit2 className="size-4" />
+                <span>Attendly — Architecture Drawer</span>
+                <CommandShortcut>Open</CommandShortcut>
               </CommandItem>
             </CommandGroup>
             <CommandSeparator />
@@ -185,6 +226,17 @@ export function CommandMenu() {
                 <CommandShortcut>
                   {profileMetadata.links.github.handle}
                 </CommandShortcut>
+              </CommandItem>
+              <CommandItem
+                onSelect={() =>
+                  openExternal(
+                    "https://github.com/Prithvikatkar17/java-dsa-journey"
+                  )
+                }
+              >
+                <Code2 className="size-4" />
+                <span>Open Java DSA Repo</span>
+                <CommandShortcut>DSA</CommandShortcut>
               </CommandItem>
               <CommandItem
                 onSelect={() => openExternal(profileMetadata.links.linkedin.href)}

@@ -7,7 +7,7 @@ import { HeroSection } from "@/components/sections/HeroSection";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0F1A] text-[#F8FAFC]">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
       <CommandMenu />
 

@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { OPEN_PROJECT_DRAWER_EVENT } from "@/components/interactive/CommandMenu";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import { SpotlightCard } from "@/components/ui/craft/SpotlightCard";
 import { OrbitingCircles } from "@/components/ui/orbiting-circles";
@@ -42,12 +43,12 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
       title: drishti.title,
       subtitle: drishti.tagline,
       bullets: [
-        drishti.problem,
-        "8-language Tree-sitter AST parsing preserves intact function and class scopes before 768d Jina code embedding and FAISS indexing.",
-        "Dual-mode FastAPI + Mermaid engine streams structural dependency graphs and explanations over Server-Sent Events (SSE).",
-        "Verified with v1.0.0 release and 218 passing backend tests.",
+        "Tree-sitter AST-aware parsing and chunking across 8 programming languages.",
+        "768-dimensional Jina code embeddings (jinaai/jina-embeddings-v2-base-code) indexed in a SQLite-backed FAISS vector store.",
+        "Dual-Mode Architecture Engine (system, offline deterministic AST dependency, and sequence diagrams) + live SSE token streaming.",
+        "Verified release v1.0.0 backed by 218 passing backend tests.",
       ],
-      stack: drishti.techStack.slice(0, 5),
+      stack: drishti.techStack,
       repoUrl: drishti.repoUrl,
       pipeline: drishti.architectureNodes.map((n) => ({
         id: n.id,
@@ -64,12 +65,11 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
       title: orbit.title,
       subtitle: orbit.tagline,
       bullets: [
-        orbit.problem,
-        "Optimistic client state via Zustand + Dexie.js (IndexedDB) paired with durable relational SQLite + Drizzle ORM persistence.",
-        "Strict Zod schema validation at storage boundaries with keyboard-first navigation and dnd-kit drag-and-drop.",
-        "Verified with v1.0.0 release, 489 passing tests, and Desktop .exe + Web targets.",
+        "Local-first dual persistence using Dexie.js (IndexedDB) paired with a SQLite WAL vault via Drizzle ORM.",
+        "Packaged as a verified Windows NSIS desktop installer (ORBIT-Setup-1.0.0.exe).",
+        "Engineered with 489 passing automated tests.",
       ],
-      stack: orbit.techStack.slice(0, 5),
+      stack: orbit.techStack.slice(0, 7),
       repoUrl: orbit.repoUrl,
       pipeline: orbit.architectureNodes.map((n) => ({
         id: n.id,
@@ -84,48 +84,43 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
       index: "03",
       id: "project-rag-cache-gateway",
       title: rag.title,
-      subtitle:
-        "FastAPI and Redis Stack semantic caching gateway for low-latency LLM retrieval",
-      bullets: [
-        "Eliminates redundant LLM inference calls by tiering exact-hash lookups ahead of dense vector similarity matching.",
-        "Falls back to hybrid BM25 lexical + dense vector retrieval via SentenceTransformers when cache similarity misses.",
-        "Built in Python with FastAPI and Redis Stack for deterministic, inspectable retrieval routing.",
-      ],
-      stack: rag.stack.slice(0, 5),
+      subtitle: rag.summary,
+      bullets: rag.highlights,
+      stack: rag.stack,
       repoUrl: rag.repoUrl,
       pipeline: [
         {
-          id: "l1-hash",
-          label: "Exact Hash Lookup",
-          tech: "Redis Stack",
+          id: "l1-exact",
+          label: "Exact + Semantic Cache",
+          tech: "Redis Stack + all-MiniLM-L6-v2",
           detail:
-            "Normalized prompt hashing checks for deterministic O(1) cache hits before invoking any embedding model.",
+            "Checks exact hash first, then 384-dim float32 cosine similarity (0.90 threshold, 300s TTL) to serve repeated semantic queries.",
         },
         {
-          id: "l2-vector",
-          label: "Dense Vector Similarity",
-          tech: "SentenceTransformers + Redis",
+          id: "l2-hybrid",
+          label: "BM25 + Vector RRF",
+          tech: "BM25 + KNN (RRF k=60)",
           detail:
-            "Embeds incoming queries and evaluates cosine similarity against cached semantic responses.",
+            "Fuses sparse BM25 lexical scores with dense vector KNN rankings via Reciprocal Rank Fusion (k=60) on cache misses.",
         },
         {
-          id: "l3-hybrid",
-          label: "BM25 + Dense Hybrid",
-          tech: "FastAPI + BM25",
+          id: "l3-async",
+          label: "Async Load-Tested Gateway",
+          tech: "FastAPI + asyncio.to_thread + Locust",
           detail:
-            "Combines lexical BM25 scoring with dense retrieval on cache misses to ground downstream generation.",
+            "Runs CPU-bound embeddings off the event loop via asyncio.to_thread and verified throughput under Locust load tests.",
         },
       ],
       tradeoffs: [
         {
-          decision: "Three-tier lookup before LLM invocation",
+          decision: "0.90 cosine similarity threshold with 300s TTL",
           rationale:
-            "Keeps exact and near-duplicate queries off the inference path while preserving recall via hybrid fallback.",
+            "Balances high semantic cache hit rates against stale or false-positive responses in dynamic RAG corpora.",
         },
         {
-          decision: "Redis Stack as unified cache and vector store",
+          decision: "Non-blocking asyncio.to_thread embedding execution",
           rationale:
-            "Avoids splitting exact-key caching and vector similarity across separate operational datastores.",
+            "Prevents Sentence-Transformers inference from stalling concurrent FastAPI requests.",
         },
       ],
       kind: "standard",
@@ -134,54 +129,192 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
       index: "04",
       id: "project-attendly",
       title: attendly.title,
-      subtitle:
-        "Multimodal student attendance fusing facial, voice, and QR-code session verification",
-      bullets: [
-        "Fuses 128d facial embeddings (dlib) with speaker verification embeddings (Resemblyzer) to prevent single-modality spoofing.",
-        "Binds biometric verification to time-scoped QR-code session enrollment.",
-        "Backed by Streamlit UI and Supabase PostgreSQL for structured attendance records.",
-      ],
-      stack: attendly.stack.slice(0, 5),
+      subtitle: attendly.summary,
+      bullets: attendly.highlights,
+      stack: attendly.stack,
       repoUrl: attendly.repoUrl,
       pipeline: [
         {
-          id: "qr-session",
-          label: "QR Session Enrollment",
-          tech: "Streamlit + QR",
-          detail:
-            "Generates time-scoped session tokens to anchor attendance check-ins to a live classroom window.",
-        },
-        {
-          id: "biometric-fusion",
-          label: "Face + Voice Embeddings",
+          id: "face-voice",
+          label: "Dual-Biometric Capture",
           tech: "dlib + Resemblyzer",
           detail:
-            "Extracts 128d facial descriptors and speaker embeddings, requiring multimodal match confirmation.",
+            "Extracts facial embeddings via dlib and speaker voice embeddings via Resemblyzer for two-factor verification.",
         },
         {
-          id: "pg-persistence",
-          label: "Attendance Ledger",
-          tech: "Supabase + PostgreSQL",
+          id: "supabase-db",
+          label: "Registry & Attendance Logs",
+          tech: "Supabase (PostgreSQL)",
           detail:
-            "Persists verified attendance events with relational student and session foreign keys.",
+            "Stores enrolled student descriptors and immutable attendance events in Supabase PostgreSQL.",
+        },
+        {
+          id: "streamlit-cloud",
+          label: "Streamlit Deployment",
+          tech: "Streamlit Community Cloud",
+          detail:
+            "Provides a lightweight browser-based verification and reporting dashboard deployed on Streamlit Community Cloud.",
         },
       ],
       tradeoffs: [
         {
-          decision: "Dual-biometric fusion over face-only check-in",
+          decision: "Two-factor biometric fusion (face + voice)",
           rationale:
-            "Pairing dlib face descriptors with Resemblyzer voice embeddings raises spoof resistance without specialized hardware.",
+            "Reduces single-modality spoofing risk compared to face-only attendance verification.",
         },
         {
-          decision: "Supabase PostgreSQL for session state",
+          decision: "Managed Supabase (PostgreSQL) backend",
           rationale:
-            "Provides relational integrity across student rosters, QR sessions, and audit logs.",
+            "Keeps student registries and session logs persistent across stateless Streamlit Community Cloud restarts.",
         },
       ],
       kind: "standard",
     },
   ];
 })();
+
+interface OrbitTask {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+const INITIAL_ORBIT_TASKS: OrbitTask[] = [
+  { id: "ot-1", text: "Flush SQLite WAL vault snapshot", done: true },
+  { id: "ot-2", text: "Verify Dexie.js offline schema migration", done: false },
+  { id: "ot-3", text: "Test NSIS installer ORBIT-Setup-1.0.0.exe", done: false },
+];
+
+type TaskFilter = "all" | "active" | "done";
+
+function OrbitTaskMiniWidget() {
+  const [tasks, setTasks] = React.useState<OrbitTask[]>(INITIAL_ORBIT_TASKS);
+  const [input, setInput] = React.useState("");
+  const [filter, setFilter] = React.useState<TaskFilter>("all");
+
+  const handleAdd = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    setTasks((prev) => [
+      { id: `ot-${Date.now()}`, text: trimmed, done: false },
+      ...prev,
+    ]);
+    setInput("");
+  };
+
+  const toggleTask = (id: string) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id ? { ...task, done: !task.done } : task
+      )
+    );
+  };
+
+  const visibleTasks = tasks.filter((task) => {
+    if (filter === "active") return !task.done;
+    if (filter === "done") return task.done;
+    return true;
+  });
+
+  return (
+    <div className="mt-6 rounded-xl border border-slate-800/80 bg-slate-950/55 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <span className="inline-flex items-center gap-2 font-mono text-[11px] text-sky-400">
+          <span
+            className="size-1.5 rounded-full bg-emerald-400"
+            aria-hidden="true"
+          />
+          Local-first · 0ms latency
+        </span>
+
+        <div
+          role="group"
+          aria-label="Filter ORBIT tasks"
+          className="inline-flex rounded-md border border-slate-800/80 bg-slate-900/70 p-0.5 font-mono text-[10px]"
+        >
+          {(["all", "active", "done"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={filter === option}
+              onClick={() => setFilter(option)}
+              className={cn(
+                "rounded px-2 py-0.5 capitalize transition-colors",
+                filter === option
+                  ? "bg-sky-400/20 text-sky-300"
+                  : "text-slate-400 hover:text-slate-100"
+              )}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <form onSubmit={handleAdd} className="mt-3 flex gap-2">
+        <label htmlFor="orbit-task-input" className="sr-only">
+          Add a local task
+        </label>
+        <input
+          id="orbit-task-input"
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Add a task (stored locally in state)..."
+          className="h-8 flex-1 rounded-md border border-slate-800/90 bg-slate-900/70 px-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400/60 focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/15 px-3 font-mono text-[11px] text-sky-300 transition-colors hover:bg-sky-400/25 hover:text-white"
+        >
+          <Plus className="size-3.5" aria-hidden="true" />
+          Add
+        </button>
+      </form>
+
+      <ul className="mt-3 space-y-1.5">
+        {visibleTasks.length === 0 ? (
+          <li className="py-2 text-center font-mono text-[11px] text-slate-500">
+            No {filter} tasks.
+          </li>
+        ) : (
+          visibleTasks.map((task) => (
+            <li key={task.id}>
+              <button
+                type="button"
+                aria-pressed={task.done}
+                onClick={() => toggleTask(task.id)}
+                className="flex w-full items-center gap-2.5 rounded-md border border-slate-800/60 bg-slate-900/45 px-3 py-2 text-left transition-colors hover:border-slate-700"
+              >
+                <span
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded border transition-colors",
+                    task.done
+                      ? "border-sky-400 bg-sky-400/20 text-sky-300"
+                      : "border-slate-600 text-transparent"
+                  )}
+                >
+                  <Check className="size-2.5" aria-hidden="true" />
+                </span>
+                <span
+                  className={cn(
+                    "text-xs transition-colors",
+                    task.done
+                      ? "text-slate-500 line-through"
+                      : "text-slate-200"
+                  )}
+                >
+                  {task.text}
+                </span>
+              </button>
+            </li>
+          ))
+        )}
+      </ul>
+    </div>
+  );
+}
 
 function DrishtiBeamPipeline({
   pipeline,
@@ -206,7 +339,7 @@ function DrishtiBeamPipeline({
   return (
     <div
       ref={containerRef}
-      className="relative grid grid-cols-1 gap-3 rounded-xl border border-white/10 bg-slate-950/50 p-4 md:grid-cols-5 md:gap-4"
+      className="relative grid grid-cols-1 gap-3 rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 md:grid-cols-5 md:gap-4"
     >
       {pipeline.map((stage, idx) => {
         const isSelected = idx === selectedIdx;
@@ -221,7 +354,7 @@ function DrishtiBeamPipeline({
               "relative z-10 rounded-lg border p-3 text-left transition-colors",
               isSelected
                 ? "border-sky-400/60 bg-sky-400/10 text-white"
-                : "border-white/10 bg-slate-900/80 text-slate-400 hover:border-white/25 hover:text-slate-100"
+                : "border-slate-800/80 bg-slate-900/80 text-slate-400 hover:border-slate-700 hover:text-slate-100"
             )}
           >
             <div className="font-mono text-[10px] tabular-nums text-sky-400">
@@ -257,7 +390,7 @@ function DrishtiAstComparison() {
   const [mode, setMode] = React.useState<"naive" | "ast">("ast");
 
   return (
-    <div className="space-y-3 border-t border-white/10 pt-6">
+    <div className="space-y-3 border-t border-slate-800/80 pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-mono text-xs font-medium text-slate-200">
           Chunking Comparison
@@ -265,7 +398,7 @@ function DrishtiAstComparison() {
         <div
           role="group"
           aria-label="Chunking comparison mode"
-          className="inline-flex rounded-md border border-white/10 bg-slate-950/60 p-0.5"
+          className="inline-flex rounded-md border border-slate-800/80 bg-slate-950/60 p-0.5"
         >
           <button
             type="button"
@@ -298,7 +431,7 @@ function DrishtiAstComparison() {
 
       {mode === "naive" ? (
         <div className="space-y-2">
-          <pre className="overflow-x-auto rounded-lg border border-white/10 bg-slate-950/70 p-4 font-mono text-xs leading-relaxed text-slate-300">
+          <pre className="overflow-x-auto rounded-lg border border-slate-800/80 bg-slate-950/70 p-4 font-mono text-xs leading-relaxed text-slate-300">
             <code>{`export async function indexRepo(path: string) {
   const tree = parser.parse(readFile(path));
   try {
@@ -341,19 +474,19 @@ function DrishtiAstComparison() {
 const ORBIT_RING_STACK = [
   "Next.js 16",
   "Dexie.js",
-  "SQLite",
+  "SQLite WAL",
   "Drizzle ORM",
   "Electron",
 ];
 
 function OrbitRingPanel() {
   return (
-    <div className="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-slate-950/55">
+    <div className="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800/80 bg-slate-950/55">
       <div className="z-10 rounded-full border border-sky-400/40 bg-slate-900/90 px-4 py-1.5 font-mono text-xs font-medium tracking-widest text-white">
         ORBIT
       </div>
 
-      <OrbitingCircles radius={74} duration={22} iconSize={70}>
+      <OrbitingCircles radius={74} duration={22} iconSize={74}>
         {ORBIT_RING_STACK.slice(0, 3).map((label) => (
           <span
             key={label}
@@ -364,7 +497,7 @@ function OrbitRingPanel() {
         ))}
       </OrbitingCircles>
 
-      <OrbitingCircles radius={116} duration={30} reverse iconSize={78}>
+      <OrbitingCircles radius={116} duration={30} reverse iconSize={80}>
         {ORBIT_RING_STACK.slice(3).map((label) => (
           <span
             key={label}
@@ -383,13 +516,27 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
   const [selectedStageIdx, setSelectedStageIdx] = React.useState(0);
   const prefersReducedMotion = useReducedMotion();
 
+  React.useEffect(() => {
+    const onOpenDrawer = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      if (customEvent.detail === project.id) {
+        setExpanded(true);
+      }
+    };
+
+    window.addEventListener(OPEN_PROJECT_DRAWER_EVENT, onOpenDrawer);
+    return () => {
+      window.removeEventListener(OPEN_PROJECT_DRAWER_EVENT, onOpenDrawer);
+    };
+  }, [project.id]);
+
   const activeStage =
     project.pipeline[selectedStageIdx] ?? project.pipeline[0];
 
   return (
     <SpotlightCard
       id={project.id}
-      className="scroll-mt-24 p-8 md:p-10"
+      className="scroll-mt-24 border-slate-800/80 bg-slate-900/50 p-8 md:p-10"
     >
       {/* Header Row */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
@@ -419,12 +566,15 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
         {project.subtitle}
       </p>
 
-      {/* Clean 3-4 Bullet Points with luminous #38BDF8 markers */}
+      {/* Clean Bullet Points */}
       <ul className="mt-6 list-disc space-y-3 pl-5 text-base leading-relaxed text-slate-200 marker:text-sky-400">
         {project.bullets.map((bullet) => (
           <li key={bullet}>{bullet}</li>
         ))}
       </ul>
+
+      {/* Playable ORBIT Task Mini-Widget */}
+      {project.kind === "orbit" ? <OrbitTaskMiniWidget /> : null}
 
       {/* Compact Inline Tech Tags + Extension Button */}
       <div className="mt-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -432,7 +582,7 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-md border border-white/10 bg-slate-950/50 px-2.5 py-0.5 font-mono text-[11px] text-slate-300"
+              className="rounded-md border border-slate-800/80 bg-slate-950/50 px-2.5 py-0.5 font-mono text-[11px] text-slate-300"
             >
               {tech}
             </span>
@@ -473,7 +623,7 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="mt-8 space-y-6 rounded-xl border border-white/10 bg-slate-950/45 p-6 md:p-8">
+            <div className="mt-8 space-y-6 rounded-xl border border-slate-800/80 bg-slate-950/45 p-6 md:p-8">
               {project.kind === "drishti" ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -490,7 +640,7 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
                     onSelect={setSelectedStageIdx}
                   />
                   {activeStage ? (
-                    <div className="rounded-lg border border-white/10 bg-slate-900/70 p-4">
+                    <div className="rounded-lg border border-slate-800/80 bg-slate-900/70 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-medium text-white">
                           {activeStage.label}
@@ -547,7 +697,7 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
                               "rounded-lg border p-3 text-left transition-colors",
                               isSelected
                                 ? "border-sky-400/60 bg-sky-400/10 text-white"
-                                : "border-white/10 bg-slate-900/70 text-slate-400 hover:border-white/25 hover:text-slate-100"
+                                : "border-slate-800/80 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-100"
                             )}
                           >
                             <div className="font-mono text-[10px] tabular-nums text-sky-400">
@@ -562,7 +712,7 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
                     </div>
 
                     {activeStage ? (
-                      <div className="rounded-lg border border-white/10 bg-slate-900/70 p-4">
+                      <div className="rounded-lg border border-slate-800/80 bg-slate-900/70 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-medium text-white">
                             {activeStage.label}
@@ -587,7 +737,7 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
               )}
 
               {/* Key Engineering Trade-offs */}
-              <div className="space-y-2.5 border-t border-white/10 pt-6">
+              <div className="space-y-2.5 border-t border-slate-800/80 pt-6">
                 <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
                   Key Engineering Trade-offs
                 </span>

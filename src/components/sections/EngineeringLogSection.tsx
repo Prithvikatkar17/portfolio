@@ -16,56 +16,62 @@ export function EngineeringLogSection() {
     >
       <div className="mb-10 space-y-1.5">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">
-          Engineering Log &amp; Proof of Work
+          Engineering Proof-of-Work Ledger
         </h2>
         <p className="text-sm text-slate-400">
-          Verified test suites, algorithmic discipline, and first-principles study.
+          Verified automated tests, algorithmic consistency, and first-principles study.
         </p>
       </div>
 
-      {/* Luminous Translucent Glass KPI Strip */}
+      {/* High-contrast typographic ledger with large monospace figures & hairline dividers */}
       <div
-        style={{ boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.12)" }}
-        className="mb-16 grid grid-cols-2 divide-y divide-white/10 rounded-2xl border border-white/10 bg-slate-900/40 p-8 backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        style={{ boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.1)" }}
+        className="mb-16 grid grid-cols-1 divide-y divide-slate-800/80 rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur-md sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0"
       >
-        <div className="pb-6 pr-4 sm:px-6 sm:py-0 sm:first:pl-0">
-          <div className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="p-7">
+          <div className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             <NumberTicker value={200} suffix="+" />
           </div>
-          <div className="mt-1.5 font-mono text-xs text-slate-400">
-            LeetCode Solved
+          <div className="mt-2 font-mono text-xs text-sky-400">
+            LeetCode Problems Solved
+          </div>
+          <div className="mt-1 text-xs text-slate-400">
+            Prith_katkar · Java DSA Journey
           </div>
         </div>
 
-        <div className="pb-6 pl-4 sm:px-6 sm:py-0">
-          <div className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="p-7">
+          <div className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             <NumberTicker value={489} />
           </div>
-          <div className="mt-1.5 font-mono text-xs text-slate-400">
-            ORBIT Tests
+          <div className="mt-2 font-mono text-xs text-sky-400">
+            Passing Automated Tests
           </div>
+          <div className="mt-1 text-xs text-slate-400">ORBIT v1.0.0</div>
         </div>
 
-        <div className="pt-6 pr-4 sm:px-6 sm:py-0">
-          <div className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="p-7">
+          <div className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             <NumberTicker value={218} />
           </div>
-          <div className="mt-1.5 font-mono text-xs text-slate-400">
-            DRISHTI Tests
+          <div className="mt-2 font-mono text-xs text-sky-400">
+            Passing Backend Tests
           </div>
+          <div className="mt-1 text-xs text-slate-400">DRISHTI v1.0.0</div>
         </div>
 
-        <div className="pt-6 pl-4 sm:px-6 sm:py-0 sm:last:pr-0">
-          <div className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            <NumberTicker value={8.1} decimals={1} suffix="/10" />
+        <div className="p-7">
+          <div className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <NumberTicker value={8.1} decimals={1} suffix=" / 10" />
           </div>
-          <div className="mt-1.5 font-mono text-xs text-slate-400">
-            CGPA (SPPU)
+          <div className="mt-2 font-mono text-xs text-sky-400">CGPA</div>
+          <div className="mt-1 text-xs text-slate-400">
+            B.E. Computer Engineering, PVGCOETM, Pune
           </div>
         </div>
       </div>
 
-      {/* Spacious Bullet-Point Sections with Cyan/Indigo Accent Markers */}
+      {/* Spacious Bullet-Point Sections */}
       <div className="space-y-12">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -100,9 +106,7 @@ export function EngineeringLogSection() {
           <ul className="list-disc space-y-2.5 pl-5 text-base leading-relaxed text-slate-300 marker:text-sky-400">
             <li>
               Solved 200+ LeetCode problems in Java emphasizing clean pointer,
-              array, tree, and dynamic programming patterns without relying on{" "}
-              <code className="font-mono text-sm text-sky-300">HashMap</code>{" "}
-              shortcuts.
+              array, tree, and dynamic programming patterns.
             </li>
             <li>
               Structured solutions and pattern notes maintained in{" "}
