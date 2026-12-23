@@ -12,11 +12,12 @@ export interface NumberOdometerProps {
 
 export function NumberOdometer({ value, className }: NumberOdometerProps) {
   const raw = String(value);
-  const wrapperRef = React.useRef<HTMLSpanElement>(null);
-  const [visible, setVisible] = React.useState(false);
+  const containerRef = React.useRef<HTMLSpanElement>(null);
+  const [revealed, setRevealed] = React.useState(false);
+  const [reducedMotion, setReducedMotion] = React.useState(false);
 
   React.useEffect(() => {
-    const node = wrapperRef.current;
+    const node = containerRef.current;
     if (!node) return;
 
     const prefersReduced = window.matchMedia(
@@ -24,22 +25,43 @@ export function NumberOdometer({ value, className }: NumberOdometerProps) {
     ).matches;
 
     if (prefersReduced) {
-      const id = window.requestAnimationFrame(() => setVisible(true));
+      const id = window.requestAnimationFrame(() => {
+        setReducedMotion(true);
+        setRevealed(true);
+      });
       return () => window.cancelAnimationFrame(id);
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 }
-    );
+    const revealIfVisible = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        setRevealed(true);
+        return true;
+      }
+      return false;
+    };
 
-    observer.observe(node);
-    return () => observer.disconnect();
+    let observer: IntersectionObserver | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      if (revealIfVisible()) return;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            setRevealed(true);
+            observer?.disconnect();
+          }
+        },
+        { threshold: 0.05 }
+      );
+
+      observer.observe(node);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
   }, []);
 
   const chars = React.useMemo(() => {
@@ -53,12 +75,9 @@ export function NumberOdometer({ value, className }: NumberOdometerProps) {
 
   return (
     <span
-      ref={wrapperRef}
+      ref={containerRef}
       aria-label={raw}
-      className={cn(
-        "inline-flex items-baseline tabular-nums leading-none",
-        className
-      )}
+      className={cn("inline-flex items-baseline tabular-nums", className)}
     >
       {chars.map(({ char, index, isDigit, digitOrder }) => {
         if (!isDigit) {
@@ -66,7 +85,7 @@ export function NumberOdometer({ value, className }: NumberOdometerProps) {
             <span
               key={`sep-${index}`}
               aria-hidden="true"
-              className="inline-block leading-none"
+              style={{ lineHeight: "1em" }}
             >
               {char}
             </span>
@@ -74,31 +93,38 @@ export function NumberOdometer({ value, className }: NumberOdometerProps) {
         }
 
         const digit = Number(char);
-        const durationMs = 900 + Math.min(digitOrder, 3) * 100;
-        const delayMs = digitOrder * 55;
 
         return (
           <span
             key={`digit-${index}`}
             aria-hidden="true"
-            className="inline-flex h-[1em] overflow-hidden leading-none"
+            style={{
+              display: "inline-block",
+              height: "1em",
+              lineHeight: "1em",
+              overflow: "hidden",
+              verticalAlign: "baseline",
+            }}
           >
             <span
-              className="flex flex-col will-change-transform motion-reduce:transition-none"
               style={{
-                transform: visible
-                  ? `translateY(-${digit * 10}%)`
-                  : "translateY(0%)",
-                transitionProperty: "transform",
-                transitionDuration: `${durationMs}ms`,
-                transitionDelay: `${delayMs}ms`,
-                transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+                display: "flex",
+                flexDirection: "column",
+                transform: `translateY(-${revealed ? digit * 10 : 0}%)`,
+                transition: reducedMotion
+                  ? "none"
+                  : `transform ${950 + digitOrder * 110}ms cubic-bezier(0.16, 1, 0.3, 1)`,
+                willChange: "transform",
               }}
             >
               {DIGITS.map((d) => (
                 <span
                   key={d}
-                  className="flex h-[1em] items-center justify-center leading-none"
+                  style={{
+                    display: "block",
+                    height: "1em",
+                    lineHeight: "1em",
+                  }}
                 >
                   {d}
                 </span>
