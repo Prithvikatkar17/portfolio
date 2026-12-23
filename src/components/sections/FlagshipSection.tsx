@@ -4,9 +4,6 @@ import * as React from "react";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { OPEN_PROJECT_DRAWER_EVENT } from "@/components/interactive/CommandMenu";
-import { AnimatedBeam } from "@/components/ui/animated-beam";
-import { SpotlightCard } from "@/components/ui/craft/SpotlightCard";
-import { OrbitingCircles } from "@/components/ui/orbiting-circles";
 import { flagshipCaseStudies, projectItems } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
@@ -17,31 +14,45 @@ interface PipelineStage {
   detail: string;
 }
 
-interface UnifiedProject {
+interface FlagshipProject {
   index: string;
   id: string;
   title: string;
-  subtitle: string;
+  tagline: string;
+  version: string;
+  testBadge: string;
   bullets: string[];
   stack: string[];
   repoUrl?: string;
   pipeline: PipelineStage[];
   tradeoffs: { decision: string; rationale: string }[];
-  kind: "drishti" | "orbit" | "standard";
+  kind: "drishti" | "orbit";
 }
 
-const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
+interface SecondaryProject {
+  index: string;
+  id: string;
+  title: string;
+  summary: string;
+  bullets: string[];
+  stack: string[];
+  repoUrl?: string;
+  pipeline: PipelineStage[];
+  tradeoffs: { decision: string; rationale: string }[];
+}
+
+const FLAGSHIP_PROJECTS: FlagshipProject[] = (() => {
   const drishti = flagshipCaseStudies.find((s) => s.slug === "drishti")!;
   const orbit = flagshipCaseStudies.find((s) => s.slug === "orbit")!;
-  const rag = projectItems.find((p) => p.id === "rag-cache-gateway")!;
-  const attendly = projectItems.find((p) => p.id === "attendly")!;
 
   return [
     {
       index: "01",
       id: "flagship-drishti",
       title: drishti.title,
-      subtitle: drishti.tagline,
+      tagline: drishti.tagline,
+      version: "v1.0.0",
+      testBadge: "218 BACKEND TESTS",
       bullets: [
         "Tree-sitter AST-aware parsing and chunking across 8 programming languages.",
         "768-dimensional Jina code embeddings (jinaai/jina-embeddings-v2-base-code) indexed in a SQLite-backed FAISS vector store.",
@@ -63,7 +74,9 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
       index: "02",
       id: "flagship-orbit",
       title: orbit.title,
-      subtitle: orbit.tagline,
+      tagline: orbit.tagline,
+      version: "v1.0.0",
+      testBadge: "489 AUTOMATED TESTS",
       bullets: [
         "Local-first dual persistence using Dexie.js (IndexedDB) paired with a SQLite WAL vault via Drizzle ORM.",
         "Packaged as a verified Windows NSIS desktop installer (ORBIT-Setup-1.0.0.exe).",
@@ -80,11 +93,19 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
       tradeoffs: orbit.keyTradeoffs,
       kind: "orbit",
     },
+  ];
+})();
+
+const SECONDARY_PROJECTS: SecondaryProject[] = (() => {
+  const rag = projectItems.find((p) => p.id === "rag-cache-gateway")!;
+  const attendly = projectItems.find((p) => p.id === "attendly")!;
+
+  return [
     {
       index: "03",
       id: "project-rag-cache-gateway",
       title: rag.title,
-      subtitle: rag.summary,
+      summary: rag.summary,
       bullets: rag.highlights,
       stack: rag.stack,
       repoUrl: rag.repoUrl,
@@ -123,13 +144,12 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
             "Prevents Sentence-Transformers inference from stalling concurrent FastAPI requests.",
         },
       ],
-      kind: "standard",
     },
     {
       index: "04",
       id: "project-attendly",
       title: attendly.title,
-      subtitle: attendly.summary,
+      summary: attendly.summary,
       bullets: attendly.highlights,
       stack: attendly.stack,
       repoUrl: attendly.repoUrl,
@@ -168,10 +188,205 @@ const UNIFIED_PROJECTS: UnifiedProject[] = (() => {
             "Keeps student registries and session logs persistent across stateless Streamlit Community Cloud restarts.",
         },
       ],
-      kind: "standard",
     },
   ];
 })();
+
+/* -------------------------------------------------------------------------- */
+/* DRISHTI Interactive Pipeline Diagram (Right Column)                        */
+/* -------------------------------------------------------------------------- */
+
+function DrishtiPipelineDiagram({
+  pipeline,
+  selectedIdx,
+  onSelect,
+}: {
+  pipeline: PipelineStage[];
+  selectedIdx: number;
+  onSelect: (idx: number) => void;
+}) {
+  const activeStage = pipeline[selectedIdx] ?? pipeline[0];
+
+  return (
+    <div className="flex h-full flex-col justify-between border border-[#262624] bg-[#111110] p-5">
+      <div className="mb-4 flex items-center justify-between border-b border-[#262624] pb-3">
+        <span className="font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+          INGESTION &amp; QUERY PIPELINE
+        </span>
+        <span className="font-mono text-[10px] tracking-[0.08em] text-[#D97757] uppercase">
+          INTERACTIVE
+        </span>
+      </div>
+
+      <div className="space-y-0">
+        {pipeline.map((stage, idx) => {
+          const isActive = idx === selectedIdx;
+          const isConnectorActive =
+            idx === selectedIdx || idx === selectedIdx - 1;
+
+          return (
+            <React.Fragment key={stage.id}>
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelect(idx)}
+                className={cn(
+                  "group flex w-full items-center justify-between gap-3 border px-3.5 py-2.5 text-left transition-colors",
+                  isActive
+                    ? "border-[#D97757] bg-[#1B1B19] text-[#F4F2EE]"
+                    : "border-[#262624] bg-[#151514] text-[#9A9893] hover:border-[#4A4945] hover:text-[#F4F2EE]"
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={cn(
+                      "font-mono text-[10px] tabular-nums tracking-[0.08em]",
+                      isActive ? "text-[#D97757]" : "text-[#9A9893]"
+                    )}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-mono text-[11px] font-medium tracking-[0.04em] text-[#F4F2EE]">
+                    {stage.label}
+                  </span>
+                </div>
+                <span className="hidden font-mono text-[10px] tracking-[0.06em] text-[#9A9893] uppercase sm:inline">
+                  {stage.tech}
+                </span>
+              </button>
+
+              {idx < pipeline.length - 1 ? (
+                <div
+                  aria-hidden="true"
+                  className="flex h-3.5 items-center pl-5"
+                >
+                  <span
+                    className={cn(
+                      "block h-full w-px transition-colors",
+                      isConnectorActive ? "bg-[#D97757]" : "bg-[#262624]"
+                    )}
+                  />
+                </div>
+              ) : null}
+            </React.Fragment>
+          );
+        })}
+      </div>
+
+      {activeStage ? (
+        <div className="mt-4 border-t border-[#262624] pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] tracking-[0.08em] text-[#F4F2EE] uppercase">
+              STAGE {String(selectedIdx + 1).padStart(2, "0")} ·{" "}
+              {activeStage.label}
+            </span>
+            <span className="font-mono text-[10px] tracking-[0.06em] text-[#D97757]">
+              {activeStage.tech}
+            </span>
+          </div>
+          <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#9A9893]">
+            {activeStage.detail}
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* DRISHTI AST Comparison (Inside Drawer)                                     */
+/* -------------------------------------------------------------------------- */
+
+function DrishtiAstComparison() {
+  const [mode, setMode] = React.useState<"naive" | "ast">("ast");
+
+  return (
+    <div className="space-y-3 border-t border-[#262624] pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+          CHUNKING COMPARISON
+        </span>
+        <div
+          role="group"
+          aria-label="Chunking comparison mode"
+          className="inline-flex border border-[#262624] bg-[#151514] p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={mode === "naive"}
+            onClick={() => setMode("naive")}
+            className={cn(
+              "px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] uppercase transition-colors",
+              mode === "naive"
+                ? "bg-[#F4F2EE] text-[#0E0E0E]"
+                : "text-[#9A9893] hover:text-[#F4F2EE]"
+            )}
+          >
+            Naive Fixed-Window
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "ast"}
+            onClick={() => setMode("ast")}
+            className={cn(
+              "px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] uppercase transition-colors",
+              mode === "ast"
+                ? "bg-[#D97757] text-[#0E0E0E]"
+                : "text-[#9A9893] hover:text-[#F4F2EE]"
+            )}
+          >
+            Tree-sitter AST
+          </button>
+        </div>
+      </div>
+
+      {mode === "naive" ? (
+        <div className="space-y-2">
+          <pre className="overflow-x-auto border border-[#262624] bg-[#0E0E0E] p-4 font-mono text-xs leading-relaxed text-[#9A9893]">
+            <code>{`export async function indexRepo(path: string) {
+  const tree = parser.parse(readFile(path));
+  try {
+    const nodes = extractSymbols(tree.rootNode);`}</code>
+            <span className="my-2 block border-y border-dashed border-[#4A4945] bg-[#1B1B19] px-2 py-0.5 text-[11px] text-[#F4F2EE]">
+              ✕ 512-token boundary split — try/catch scope severed
+            </span>
+            <code>{`    return await faissIndex.upsert(nodes);
+  } catch (err) {
+    logger.error("AST parse failure", err);
+  }
+}`}</code>
+          </pre>
+          <p className="font-mono text-[11px] text-[#9A9893]">
+            Fixed-window slicing breaks syntactic boundaries and loses enclosing
+            error-handling context.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <pre className="overflow-x-auto border border-[#D97757]/50 bg-[#0E0E0E] p-4 font-mono text-xs leading-relaxed text-[#F4F2EE]">
+            <code>{`export async function indexRepo(path: string) {
+  const tree = parser.parse(readFile(path));
+  try {
+    const nodes = extractSymbols(tree.rootNode);
+    return await faissIndex.upsert(nodes);
+  } catch (err) {
+    logger.error("AST parse failure", err);
+  }
+}`}</code>
+          </pre>
+          <p className="font-mono text-[11px] text-[#D97757]">
+            Intact function_declaration AST node → 768-d Jina code embedding →
+            SSE architectural explanation.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* ORBIT Playable Task Mini-Widget (Right Column)                             */
+/* -------------------------------------------------------------------------- */
 
 interface OrbitTask {
   id: string;
@@ -218,300 +433,125 @@ function OrbitTaskMiniWidget() {
   });
 
   return (
-    <div className="mt-6 rounded-xl border border-slate-800/80 bg-slate-950/55 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-        <span className="inline-flex items-center gap-2 font-mono text-[11px] text-sky-400">
-          <span
-            className="size-1.5 rounded-full bg-emerald-400"
-            aria-hidden="true"
+    <div className="flex h-full flex-col justify-between border border-[#262624] bg-[#111110] p-5">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262624] pb-3">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-[#F4F2EE]">
+            <span
+              className="size-1.5 rounded-full bg-[#D97757]"
+              aria-hidden="true"
+            />
+            Local-first · 0ms latency
+          </span>
+
+          <div
+            role="group"
+            aria-label="Filter ORBIT tasks"
+            className="inline-flex border border-[#262624] bg-[#151514] p-0.5 font-mono text-[10px] tracking-[0.08em] uppercase"
+          >
+            {(["all", "active", "done"] as const).map((option) => {
+              const isActive = filter === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setFilter(option)}
+                  className={cn(
+                    "border-b px-2 py-0.5 transition-colors",
+                    isActive
+                      ? "border-[#D97757] text-[#F4F2EE]"
+                      : "border-transparent text-[#9A9893] hover:text-[#F4F2EE]"
+                  )}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <form onSubmit={handleAdd} className="mt-4 flex gap-2">
+          <label htmlFor="orbit-task-input" className="sr-only">
+            Add a local task
+          </label>
+          <input
+            id="orbit-task-input"
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Add a task (local state)..."
+            className="h-9 flex-1 border border-[#262624] bg-[#151514] px-3 font-sans text-xs text-[#F4F2EE] placeholder:text-[#9A9893] focus:border-[#4A4945] focus:outline-none"
           />
-          Local-first · 0ms latency
-        </span>
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center gap-1 bg-[#F4F2EE] px-3 font-mono text-[10px] font-medium tracking-[0.08em] text-[#0E0E0E] uppercase transition-opacity hover:opacity-85"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Add
+          </button>
+        </form>
 
-        <div
-          role="group"
-          aria-label="Filter ORBIT tasks"
-          className="inline-flex rounded-md border border-slate-800/80 bg-slate-900/70 p-0.5 font-mono text-[10px]"
-        >
-          {(["all", "active", "done"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={filter === option}
-              onClick={() => setFilter(option)}
-              className={cn(
-                "rounded px-2 py-0.5 capitalize transition-colors",
-                filter === option
-                  ? "bg-sky-400/20 text-sky-300"
-                  : "text-slate-400 hover:text-slate-100"
-              )}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <form onSubmit={handleAdd} className="mt-3 flex gap-2">
-        <label htmlFor="orbit-task-input" className="sr-only">
-          Add a local task
-        </label>
-        <input
-          id="orbit-task-input"
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Add a task (stored locally in state)..."
-          className="h-8 flex-1 rounded-md border border-slate-800/90 bg-slate-900/70 px-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400/60 focus:outline-none"
-        />
-        <button
-          type="submit"
-          className="inline-flex h-8 items-center gap-1 rounded-md border border-sky-400/40 bg-sky-400/15 px-3 font-mono text-[11px] text-sky-300 transition-colors hover:bg-sky-400/25 hover:text-white"
-        >
-          <Plus className="size-3.5" aria-hidden="true" />
-          Add
-        </button>
-      </form>
-
-      <ul className="mt-3 space-y-1.5">
-        {visibleTasks.length === 0 ? (
-          <li className="py-2 text-center font-mono text-[11px] text-slate-500">
-            No {filter} tasks.
-          </li>
-        ) : (
-          visibleTasks.map((task) => (
-            <li key={task.id}>
-              <button
-                type="button"
-                aria-pressed={task.done}
-                onClick={() => toggleTask(task.id)}
-                className="flex w-full items-center gap-2.5 rounded-md border border-slate-800/60 bg-slate-900/45 px-3 py-2 text-left transition-colors hover:border-slate-700"
-              >
-                <span
-                  className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded border transition-colors",
-                    task.done
-                      ? "border-sky-400 bg-sky-400/20 text-sky-300"
-                      : "border-slate-600 text-transparent"
-                  )}
-                >
-                  <Check className="size-2.5" aria-hidden="true" />
-                </span>
-                <span
-                  className={cn(
-                    "text-xs transition-colors",
-                    task.done
-                      ? "text-slate-500 line-through"
-                      : "text-slate-200"
-                  )}
-                >
-                  {task.text}
-                </span>
-              </button>
+        <ul className="mt-4 divide-y divide-[#262624] border-y border-[#262624]">
+          {visibleTasks.length === 0 ? (
+            <li className="py-4 text-center font-mono text-[11px] tracking-[0.06em] text-[#9A9893] uppercase">
+              No {filter} tasks
             </li>
-          ))
-        )}
-      </ul>
+          ) : (
+            visibleTasks.map((task) => (
+              <li key={task.id}>
+                <button
+                  type="button"
+                  aria-pressed={task.done}
+                  onClick={() => toggleTask(task.id)}
+                  className="flex w-full items-center gap-3 bg-[#151514] px-3 py-2.5 text-left transition-colors hover:bg-[#1B1B19]"
+                >
+                  <span
+                    className={cn(
+                      "flex size-4 shrink-0 items-center justify-center border transition-colors",
+                      task.done
+                        ? "border-[#D97757] bg-[#D97757] text-[#0E0E0E]"
+                        : "border-[#4A4945] text-transparent"
+                    )}
+                  >
+                    <Check className="size-2.5" aria-hidden="true" />
+                  </span>
+                  <span
+                    className={cn(
+                      "font-sans text-xs transition-colors",
+                      task.done
+                        ? "text-[#9A9893] line-through"
+                        : "text-[#F4F2EE]"
+                    )}
+                  >
+                    {task.text}
+                  </span>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between font-mono text-[10px] tracking-[0.08em] text-[#9A9893] uppercase">
+        <span>{tasks.filter((t) => !t.done).length} ACTIVE</span>
+        <span>{tasks.filter((t) => t.done).length} DONE</span>
+      </div>
     </div>
   );
 }
 
-function DrishtiBeamPipeline({
-  pipeline,
-  selectedIdx,
-  onSelect,
+/* -------------------------------------------------------------------------- */
+/* Flagship Stacking Sticky Card (DRISHTI & ORBIT)                            */
+/* -------------------------------------------------------------------------- */
+
+function FlagshipStickyCard({
+  project,
+  stickyClass,
 }: {
-  pipeline: PipelineStage[];
-  selectedIdx: number;
-  onSelect: (idx: number) => void;
+  project: FlagshipProject;
+  stickyClass: string;
 }) {
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const node0Ref = React.useRef<HTMLButtonElement>(null);
-  const node1Ref = React.useRef<HTMLButtonElement>(null);
-  const node2Ref = React.useRef<HTMLButtonElement>(null);
-  const node3Ref = React.useRef<HTMLButtonElement>(null);
-  const node4Ref = React.useRef<HTMLButtonElement>(null);
-  const nodeRefs = React.useMemo(
-    () => [node0Ref, node1Ref, node2Ref, node3Ref, node4Ref],
-    []
-  );
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative grid grid-cols-1 gap-3 rounded-xl border border-slate-800/80 bg-slate-950/50 p-4 md:grid-cols-5 md:gap-4"
-    >
-      {pipeline.map((stage, idx) => {
-        const isSelected = idx === selectedIdx;
-        return (
-          <button
-            key={stage.id}
-            ref={nodeRefs[idx]}
-            type="button"
-            aria-pressed={isSelected}
-            onClick={() => onSelect(idx)}
-            className={cn(
-              "relative z-10 rounded-lg border p-3 text-left transition-colors",
-              isSelected
-                ? "border-sky-400/60 bg-sky-400/10 text-white"
-                : "border-slate-800/80 bg-slate-900/80 text-slate-400 hover:border-slate-700 hover:text-slate-100"
-            )}
-          >
-            <div className="font-mono text-[10px] tabular-nums text-sky-400">
-              {String(idx + 1).padStart(2, "0")}
-            </div>
-            <div className="mt-1 text-xs font-medium text-slate-100">
-              {stage.label}
-            </div>
-          </button>
-        );
-      })}
-
-      {[0, 1, 2, 3].map((idx) => (
-        <AnimatedBeam
-          key={idx}
-          containerRef={containerRef}
-          fromRef={nodeRefs[idx]}
-          toRef={nodeRefs[idx + 1]}
-          duration={2.8}
-          delay={idx * 0.35}
-          pathColor="rgba(148,163,184,0.22)"
-          pathOpacity={0.4}
-          gradientStartColor="#38BDF8"
-          gradientStopColor="#818CF8"
-          className="hidden md:block"
-        />
-      ))}
-    </div>
-  );
-}
-
-function DrishtiAstComparison() {
-  const [mode, setMode] = React.useState<"naive" | "ast">("ast");
-
-  return (
-    <div className="space-y-3 border-t border-slate-800/80 pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-mono text-xs font-medium text-slate-200">
-          Chunking Comparison
-        </span>
-        <div
-          role="group"
-          aria-label="Chunking comparison mode"
-          className="inline-flex rounded-md border border-slate-800/80 bg-slate-950/60 p-0.5"
-        >
-          <button
-            type="button"
-            aria-pressed={mode === "naive"}
-            onClick={() => setMode("naive")}
-            className={cn(
-              "rounded px-2.5 py-1 font-mono text-[11px] transition-colors",
-              mode === "naive"
-                ? "bg-slate-100 text-slate-950"
-                : "text-slate-400 hover:text-slate-100"
-            )}
-          >
-            Naive Fixed-Window
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "ast"}
-            onClick={() => setMode("ast")}
-            className={cn(
-              "rounded px-2.5 py-1 font-mono text-[11px] transition-colors",
-              mode === "ast"
-                ? "bg-sky-400 text-slate-950"
-                : "text-slate-400 hover:text-slate-100"
-            )}
-          >
-            Tree-sitter AST
-          </button>
-        </div>
-      </div>
-
-      {mode === "naive" ? (
-        <div className="space-y-2">
-          <pre className="overflow-x-auto rounded-lg border border-slate-800/80 bg-slate-950/70 p-4 font-mono text-xs leading-relaxed text-slate-300">
-            <code>{`export async function indexRepo(path: string) {
-  const tree = parser.parse(readFile(path));
-  try {
-    const nodes = extractSymbols(tree.rootNode);`}</code>
-            <span className="my-2 block border-y border-dashed border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[11px] text-amber-200">
-              ✕ 512-token boundary split — try/catch scope severed
-            </span>
-            <code className="text-slate-500">{`    return await faissIndex.upsert(nodes);
-  } catch (err) {
-    logger.error("AST parse failure", err);
-  }
-}`}</code>
-          </pre>
-          <p className="font-mono text-[11px] text-slate-400">
-            Fixed-window slicing breaks syntactic boundaries and loses enclosing error-handling context.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <pre className="overflow-x-auto rounded-lg border border-sky-400/30 bg-slate-950/70 p-4 font-mono text-xs leading-relaxed text-slate-100">
-            <code>{`export async function indexRepo(path: string) {
-  const tree = parser.parse(readFile(path));
-  try {
-    const nodes = extractSymbols(tree.rootNode);
-    return await faissIndex.upsert(nodes);
-  } catch (err) {
-    logger.error("AST parse failure", err);
-  }
-}`}</code>
-          </pre>
-          <p className="font-mono text-[11px] text-sky-400">
-            Intact function_declaration AST node → 768d Jina code embedding → SSE architectural explanation.
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const ORBIT_RING_STACK = [
-  "Next.js 16",
-  "Dexie.js",
-  "SQLite WAL",
-  "Drizzle ORM",
-  "Electron",
-];
-
-function OrbitRingPanel() {
-  return (
-    <div className="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-xl border border-slate-800/80 bg-slate-950/55">
-      <div className="z-10 rounded-full border border-sky-400/40 bg-slate-900/90 px-4 py-1.5 font-mono text-xs font-medium tracking-widest text-white">
-        ORBIT
-      </div>
-
-      <OrbitingCircles radius={74} duration={22} iconSize={74}>
-        {ORBIT_RING_STACK.slice(0, 3).map((label) => (
-          <span
-            key={label}
-            className="rounded-md border border-white/15 bg-slate-900/90 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-slate-200"
-          >
-            {label}
-          </span>
-        ))}
-      </OrbitingCircles>
-
-      <OrbitingCircles radius={116} duration={30} reverse iconSize={80}>
-        {ORBIT_RING_STACK.slice(3).map((label) => (
-          <span
-            key={label}
-            className="rounded-md border border-indigo-400/30 bg-slate-900/90 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-indigo-300"
-          >
-            {label}
-          </span>
-        ))}
-      </OrbitingCircles>
-    </div>
-  );
-}
-
-function ProjectCard({ project }: { project: UnifiedProject }) {
   const [expanded, setExpanded] = React.useState(false);
   const [selectedStageIdx, setSelectedStageIdx] = React.useState(0);
   const prefersReducedMotion = useReducedMotion();
@@ -534,74 +574,108 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
     project.pipeline[selectedStageIdx] ?? project.pipeline[0];
 
   return (
-    <SpotlightCard
+    <article
       id={project.id}
-      className="scroll-mt-24 border-slate-800/80 bg-slate-900/50 p-8 md:p-10"
+      className={cn(
+        "scroll-mt-24 border border-[#262624] bg-[#151514] shadow-[0_-24px_60px_rgba(0,0,0,0.75)] transition-colors hover:border-[#4A4945]",
+        // Release sticky positioning while drawer is expanded so long content scrolls cleanly
+        expanded ? "relative z-30" : stickyClass
+      )}
     >
-      {/* Header Row */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <span className="font-mono text-xs tabular-nums text-sky-400">
-            {project.index}
+      {/* Top Strip: Full-Width Hairline Bar */}
+      <header className="flex flex-col justify-between gap-3 border-b border-[#262624] px-6 py-4 sm:flex-row sm:items-center md:px-8">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-[#D97757] uppercase">
+            {project.index} /
           </span>
-          <h3 className="text-xl font-semibold tracking-tight text-slate-50 sm:text-2xl">
+          <h3 className="font-display text-lg font-semibold tracking-[-0.03em] text-[#F4F2EE] sm:text-xl">
             {project.title}
           </h3>
         </div>
 
-        {project.repoUrl ? (
-          <a
-            href={project.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-slate-300 transition-colors hover:text-sky-400"
-          >
-            GitHub
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
-        ) : null}
-      </div>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.08em] uppercase">
+          <span className="border border-[#262624] bg-[#111110] px-2.5 py-1 text-[#F4F2EE]">
+            {project.version}
+          </span>
+          <span className="border border-[#262624] bg-[#111110] px-2.5 py-1 text-[#9A9893]">
+            {project.testBadge}
+          </span>
+        </div>
+      </header>
 
-      <p className="mt-2 text-sm text-slate-400 sm:text-base">
-        {project.subtitle}
-      </p>
+      {/* 2-Column Editorial Split */}
+      <div className="grid grid-cols-1 gap-8 p-6 md:p-8 lg:grid-cols-12 lg:gap-10">
+        {/* Left Column: Narrative & Controls */}
+        <div className="flex flex-col justify-between space-y-6 lg:col-span-6">
+          <div className="space-y-5">
+            <p className="font-sans text-sm leading-relaxed text-[#9A9893] sm:text-base">
+              {project.tagline}
+            </p>
 
-      {/* Clean Bullet Points */}
-      <ul className="mt-6 list-disc space-y-3 pl-5 text-base leading-relaxed text-slate-200 marker:text-sky-400">
-        {project.bullets.map((bullet) => (
-          <li key={bullet}>{bullet}</li>
-        ))}
-      </ul>
+            <ul className="list-disc space-y-2.5 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#4A4945]">
+              {project.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          </div>
 
-      {/* Playable ORBIT Task Mini-Widget */}
-      {project.kind === "orbit" ? <OrbitTaskMiniWidget /> : null}
+          <div className="space-y-5 pt-2">
+            {/* Monospace Hairline Tech Stack Chips */}
+            <div className="flex flex-wrap gap-2">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="border border-[#262624] bg-[#111110] px-2.5 py-1 font-mono text-[11px] tracking-[0.06em] text-[#9A9893] uppercase"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
 
-      {/* Compact Inline Tech Tags + Extension Button */}
-      <div className="mt-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-md border border-slate-800/80 bg-slate-950/50 px-2.5 py-0.5 font-mono text-[11px] text-slate-300"
-            >
-              {tech}
-            </span>
-          ))}
+            {/* Action Row */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((prev) => !prev)}
+                className="inline-flex h-10 items-center bg-[#F4F2EE] px-4 font-mono text-[11px] font-medium tracking-[0.08em] text-[#0E0E0E] uppercase transition-opacity hover:opacity-85"
+              >
+                {expanded ? "− CLOSE ARCHITECTURE" : "+ INSPECT ARCHITECTURE"}
+              </button>
+
+              {project.repoUrl ? (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 border border-[#262624] bg-[#111110] px-4 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase transition-colors hover:border-[#4A4945]"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight
+                    className="size-3.5 text-[#9A9893]"
+                    aria-hidden="true"
+                  />
+                </a>
+              ) : null}
+            </div>
+          </div>
         </div>
 
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex shrink-0 items-center self-start rounded-full border border-sky-400/30 bg-sky-400/10 px-4 py-1.5 font-mono text-xs text-sky-300 transition-colors hover:border-sky-400/60 hover:bg-sky-400/15 hover:text-white sm:self-auto"
-        >
-          {expanded
-            ? "− Hide details"
-            : "+ See architecture & technical details"}
-        </button>
+        {/* Right Column: Live Interactive Showcase */}
+        <div className="lg:col-span-6">
+          {project.kind === "drishti" ? (
+            <DrishtiPipelineDiagram
+              pipeline={project.pipeline}
+              selectedIdx={selectedStageIdx}
+              onSelect={setSelectedStageIdx}
+            />
+          ) : (
+            <OrbitTaskMiniWidget />
+          )}
+        </div>
       </div>
 
-      {/* Expanded Architecture Drawer */}
+      {/* Expandable Architecture Drawer */}
       <AnimatePresence initial={false}>
         {expanded ? (
           <motion.div
@@ -623,128 +697,78 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="mt-8 space-y-6 rounded-xl border border-slate-800/80 bg-slate-950/45 p-6 md:p-8">
-              {project.kind === "drishti" ? (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                      5-Stage AnimatedBeam Pipeline
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-500">
-                      Click any stage
-                    </span>
-                  </div>
-                  <DrishtiBeamPipeline
-                    pipeline={project.pipeline}
-                    selectedIdx={selectedStageIdx}
-                    onSelect={setSelectedStageIdx}
-                  />
-                  {activeStage ? (
-                    <div className="rounded-lg border border-slate-800/80 bg-slate-900/70 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-white">
-                          {activeStage.label}
-                        </span>
-                        <span className="font-mono text-[11px] text-sky-400">
-                          {activeStage.tech}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                        {activeStage.detail}
-                      </p>
-                    </div>
-                  ) : null}
+            <div className="space-y-6 border-t border-[#262624] bg-[#111110] p-6 md:p-8">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+                    {project.kind === "drishti"
+                      ? "INGESTION & QUERY FLOW"
+                      : "LOCAL-FIRST SYNC ARCHITECTURE"}
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.08em] text-[#9A9893] uppercase">
+                    SELECT STAGE
+                  </span>
                 </div>
-              ) : (
+
                 <div
                   className={cn(
-                    "grid gap-6",
-                    project.kind === "orbit" ? "lg:grid-cols-12 lg:items-center" : ""
+                    "grid grid-cols-1 gap-2",
+                    project.pipeline.length === 5
+                      ? "sm:grid-cols-2 lg:grid-cols-5"
+                      : "sm:grid-cols-2 lg:grid-cols-4"
                   )}
                 >
-                  <div
-                    className={cn(
-                      "space-y-3",
-                      project.kind === "orbit" ? "lg:col-span-7" : ""
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                        Architecture Pipeline
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500">
-                        Select stage
-                      </span>
-                    </div>
-
-                    <div
-                      className={cn(
-                        "grid grid-cols-1 gap-2",
-                        project.pipeline.length === 4
-                          ? "sm:grid-cols-2"
-                          : "sm:grid-cols-3"
-                      )}
-                    >
-                      {project.pipeline.map((stage, idx) => {
-                        const isSelected = idx === selectedStageIdx;
-                        return (
-                          <button
-                            key={stage.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => setSelectedStageIdx(idx)}
-                            className={cn(
-                              "rounded-lg border p-3 text-left transition-colors",
-                              isSelected
-                                ? "border-sky-400/60 bg-sky-400/10 text-white"
-                                : "border-slate-800/80 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-100"
-                            )}
-                          >
-                            <div className="font-mono text-[10px] tabular-nums text-sky-400">
-                              {String(idx + 1).padStart(2, "0")}
-                            </div>
-                            <div className="mt-1 text-xs font-medium text-slate-100">
-                              {stage.label}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {activeStage ? (
-                      <div className="rounded-lg border border-slate-800/80 bg-slate-900/70 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-medium text-white">
-                            {activeStage.label}
-                          </span>
-                          <span className="font-mono text-[11px] text-sky-400">
-                            {activeStage.tech}
-                          </span>
+                  {project.pipeline.map((stage, idx) => {
+                    const isSelected = idx === selectedStageIdx;
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedStageIdx(idx)}
+                        className={cn(
+                          "border p-3 text-left transition-colors",
+                          isSelected
+                            ? "border-[#D97757] bg-[#1B1B19] text-[#F4F2EE]"
+                            : "border-[#262624] bg-[#151514] text-[#9A9893] hover:border-[#4A4945] hover:text-[#F4F2EE]"
+                        )}
+                      >
+                        <div className="font-mono text-[10px] tabular-nums tracking-[0.08em] text-[#D97757]">
+                          {String(idx + 1).padStart(2, "0")}
                         </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                          {activeStage.detail}
-                        </p>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {project.kind === "orbit" ? (
-                    <div className="lg:col-span-5">
-                      <OrbitRingPanel />
-                    </div>
-                  ) : null}
+                        <div className="mt-1 font-mono text-[11px] font-medium text-[#F4F2EE]">
+                          {stage.label}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
 
-              {/* Key Engineering Trade-offs */}
-              <div className="space-y-2.5 border-t border-slate-800/80 pt-6">
-                <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                  Key Engineering Trade-offs
+                {activeStage ? (
+                  <div className="border border-[#262624] bg-[#151514] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] tracking-[0.06em] text-[#F4F2EE] uppercase">
+                        {activeStage.label}
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.06em] text-[#D97757]">
+                        {activeStage.tech}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#9A9893]">
+                      {activeStage.detail}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="space-y-3 border-t border-[#262624] pt-6">
+                <span className="font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+                  KEY ENGINEERING TRADE-OFFS
                 </span>
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-300 marker:text-indigo-400">
+                <ul className="list-disc space-y-2 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#D97757]">
                   {project.tradeoffs.map((item) => (
                     <li key={item.decision}>
-                      <span className="font-medium text-white">
+                      <span className="font-medium text-[#F4F2EE]">
                         {item.decision}:
                       </span>{" "}
                       {item.rationale}
@@ -758,34 +782,227 @@ function ProjectCard({ project }: { project: UnifiedProject }) {
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </SpotlightCard>
+    </article>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* Secondary Projects (Temporary Editorial Charcoal styling for Step 3)       */
+/* -------------------------------------------------------------------------- */
+
+function SecondaryProjectCard({ project }: { project: SecondaryProject }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const [selectedStageIdx, setSelectedStageIdx] = React.useState(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  React.useEffect(() => {
+    const onOpenDrawer = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      if (customEvent.detail === project.id) {
+        setExpanded(true);
+      }
+    };
+
+    window.addEventListener(OPEN_PROJECT_DRAWER_EVENT, onOpenDrawer);
+    return () => {
+      window.removeEventListener(OPEN_PROJECT_DRAWER_EVENT, onOpenDrawer);
+    };
+  }, [project.id]);
+
+  const activeStage =
+    project.pipeline[selectedStageIdx] ?? project.pipeline[0];
+
+  return (
+    <article
+      id={project.id}
+      className="scroll-mt-24 border border-[#262624] bg-[#151514] p-6 transition-colors hover:border-[#4A4945] md:p-8"
+    >
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <span className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-[#D97757]">
+            {project.index} /
+          </span>
+          <h3 className="font-display text-lg font-semibold tracking-[-0.03em] text-[#F4F2EE] sm:text-xl">
+            {project.title}
+          </h3>
+        </div>
+
+        {project.repoUrl ? (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase transition-colors hover:text-[#F4F2EE]"
+          >
+            GitHub
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+        ) : null}
+      </div>
+
+      <p className="mt-2 font-sans text-sm text-[#9A9893]">{project.summary}</p>
+
+      <ul className="mt-5 list-disc space-y-2 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#4A4945]">
+        {project.bullets.map((bullet) => (
+          <li key={bullet}>{bullet}</li>
+        ))}
+      </ul>
+
+      <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <span
+              key={tech}
+              className="border border-[#262624] bg-[#111110] px-2.5 py-1 font-mono text-[11px] tracking-[0.06em] text-[#9A9893] uppercase"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+          className="inline-flex h-9 shrink-0 items-center self-start border border-[#262624] bg-[#111110] px-3.5 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase transition-colors hover:border-[#4A4945] sm:self-auto"
+        >
+          {expanded ? "− CLOSE ARCHITECTURE" : "+ INSPECT ARCHITECTURE"}
+        </button>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {expanded ? (
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 0, height: 0 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, height: "auto" }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, height: 0 }
+            }
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="mt-6 space-y-5 border-t border-[#262624] bg-[#111110] p-5 md:p-6">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {project.pipeline.map((stage, idx) => {
+                  const isSelected = idx === selectedStageIdx;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedStageIdx(idx)}
+                      className={cn(
+                        "border p-3 text-left transition-colors",
+                        isSelected
+                          ? "border-[#D97757] bg-[#1B1B19] text-[#F4F2EE]"
+                          : "border-[#262624] bg-[#151514] text-[#9A9893] hover:border-[#4A4945] hover:text-[#F4F2EE]"
+                      )}
+                    >
+                      <div className="font-mono text-[10px] tabular-nums text-[#D97757]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </div>
+                      <div className="mt-1 font-mono text-[11px] font-medium text-[#F4F2EE]">
+                        {stage.label}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeStage ? (
+                <div className="border border-[#262624] bg-[#151514] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-[#F4F2EE] uppercase">
+                      {activeStage.label}
+                    </span>
+                    <span className="font-mono text-[10px] text-[#D97757]">
+                      {activeStage.tech}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#9A9893]">
+                    {activeStage.detail}
+                  </p>
+                </div>
+              ) : null}
+
+              <ul className="list-disc space-y-2 border-t border-[#262624] pt-4 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#D97757]">
+                {project.tradeoffs.map((item) => (
+                  <li key={item.decision}>
+                    <span className="font-medium text-[#F4F2EE]">
+                      {item.decision}:
+                    </span>{" "}
+                    {item.rationale}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </article>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section Export                                                             */
+/* -------------------------------------------------------------------------- */
 
 export function FlagshipSection() {
   return (
     <section
       id="flagship"
-      className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24"
+      className="scroll-mt-20 bg-[#0E0E0E] py-20 md:py-28"
     >
-      <div className="mb-12 flex items-baseline justify-between">
-        <div className="space-y-1.5">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">
-            Selected Engineering Work
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 md:px-14">
+        {/* Section Header */}
+        <div className="mb-12 border-t border-[#262624] pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+            <span>02 / SELECTED FLAGSHIPS</span>
+            <span>02 SYSTEMS · SHIPPED v1.0.0</span>
+          </div>
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#F4F2EE] sm:text-4xl">
+            Flagship Engineering Systems
           </h2>
-          <p className="text-sm text-slate-400">
-            Expand any system below to inspect its architecture pipeline and trade-offs.
-          </p>
         </div>
-        <span className="font-mono text-xs tabular-nums text-slate-400">
-          01 — 04
-        </span>
-      </div>
 
-      <div className="space-y-12">
-        {UNIFIED_PROJECTS.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+        {/* Osmo-Style Stacking Sticky Deck */}
+        <div className="space-y-8 md:space-y-12">
+          {FLAGSHIP_PROJECTS.map((project, idx) => (
+            <FlagshipStickyCard
+              key={project.id}
+              project={project}
+              stickyClass={
+                idx === 0
+                  ? "md:sticky md:top-20 z-10"
+                  : "md:sticky md:top-32 z-20"
+              }
+            />
+          ))}
+        </div>
+
+        {/* Secondary Systems (Styled in Editorial Charcoal, queued for Step 3) */}
+        <div className="mt-20 space-y-6 border-t border-[#262624] pt-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+            <span>03 / ADDITIONAL SYSTEMS</span>
+            <span>02 PROJECTS</span>
+          </div>
+
+          <div className="space-y-6">
+            {SECONDARY_PROJECTS.map((project) => (
+              <SecondaryProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
