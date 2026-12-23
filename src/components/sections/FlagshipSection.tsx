@@ -34,6 +34,7 @@ interface SecondaryProject {
   id: string;
   title: string;
   summary: string;
+  specTag: string;
   bullets: string[];
   stack: string[];
   repoUrl?: string;
@@ -106,6 +107,7 @@ const SECONDARY_PROJECTS: SecondaryProject[] = (() => {
       id: "project-rag-cache-gateway",
       title: rag.title,
       summary: rag.summary,
+      specTag: "0.90 COSINE · RRF k=60",
       bullets: rag.highlights,
       stack: rag.stack,
       repoUrl: rag.repoUrl,
@@ -150,6 +152,7 @@ const SECONDARY_PROJECTS: SecondaryProject[] = (() => {
       id: "project-attendly",
       title: attendly.title,
       summary: attendly.summary,
+      specTag: "DLIB + RESEMBLYZER · SUPABASE",
       bullets: attendly.highlights,
       stack: attendly.stack,
       repoUrl: attendly.repoUrl,
@@ -787,10 +790,10 @@ function FlagshipStickyCard({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Secondary Projects (Temporary Editorial Charcoal styling for Step 3)       */
+/* Details.so-Style Editorial Index Rows (03 RAG Cache Gateway & 04 Attendly) */
 /* -------------------------------------------------------------------------- */
 
-function SecondaryProjectCard({ project }: { project: SecondaryProject }) {
+function SecondaryIndexRow({ project }: { project: SecondaryProject }) {
   const [expanded, setExpanded] = React.useState(false);
   const [selectedStageIdx, setSelectedStageIdx] = React.useState(0);
   const prefersReducedMotion = useReducedMotion();
@@ -813,62 +816,56 @@ function SecondaryProjectCard({ project }: { project: SecondaryProject }) {
     project.pipeline[selectedStageIdx] ?? project.pipeline[0];
 
   return (
-    <article
-      id={project.id}
-      className="scroll-mt-24 border border-[#262624] bg-[#151514] p-6 transition-colors hover:border-[#4A4945] md:p-8"
-    >
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <span className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-[#D97757]">
-            {project.index} /
-          </span>
-          <h3 className="font-display text-lg font-semibold tracking-[-0.03em] text-[#F4F2EE] sm:text-xl">
+    <article id={project.id} className="scroll-mt-24">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+        className="group relative grid w-full grid-cols-1 items-baseline gap-4 overflow-hidden py-6 text-left transition-colors md:py-8 lg:grid-cols-12"
+      >
+        {/* Subtle matte hover sweep */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-[#151514] transition-transform duration-300 ease-out",
+            expanded
+              ? "translate-y-0"
+              : "translate-y-full group-hover:translate-y-0"
+          )}
+        />
+
+        {/* Col 1: Monospace Index */}
+        <span
+          className={cn(
+            "relative z-10 font-mono text-xs tabular-nums tracking-[0.08em] transition-colors lg:col-span-1 lg:pl-4",
+            expanded
+              ? "text-[#D97757]"
+              : "text-[#9A9893] group-hover:text-[#D97757]"
+          )}
+        >
+          {project.index}
+        </span>
+
+        {/* Col 2: Title + 1-line summary */}
+        <div className="relative z-10 space-y-1.5 lg:col-span-6">
+          <h3 className="font-display text-xl font-semibold tracking-[-0.03em] text-[#F4F2EE] transition-transform duration-200 group-hover:translate-x-1 md:text-2xl">
             {project.title}
           </h3>
+          <p className="font-sans text-sm leading-relaxed text-[#9A9893]">
+            {project.summary}
+          </p>
         </div>
 
-        {project.repoUrl ? (
-          <a
-            href={project.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase transition-colors hover:text-[#F4F2EE]"
-          >
-            GitHub
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
-        ) : null}
-      </div>
+        {/* Col 3: Key technical spec tag */}
+        <span className="relative z-10 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase lg:col-span-3">
+          {project.specTag}
+        </span>
 
-      <p className="mt-2 font-sans text-sm text-[#9A9893]">{project.summary}</p>
-
-      <ul className="mt-5 list-disc space-y-2 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#4A4945]">
-        {project.bullets.map((bullet) => (
-          <li key={bullet}>{bullet}</li>
-        ))}
-      </ul>
-
-      <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="border border-[#262624] bg-[#111110] px-2.5 py-1 font-mono text-[11px] tracking-[0.06em] text-[#9A9893] uppercase"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex h-9 shrink-0 items-center self-start border border-[#262624] bg-[#111110] px-3.5 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase transition-colors hover:border-[#4A4945] sm:self-auto"
-        >
-          {expanded ? "− CLOSE ARCHITECTURE" : "+ INSPECT ARCHITECTURE"}
-        </button>
-      </div>
+        {/* Col 4: Minimal toggle indicator */}
+        <span className="relative z-10 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase lg:col-span-2 lg:pr-4 lg:text-right">
+          {expanded ? "− CLOSE" : "+ SPECS"}
+        </span>
+      </button>
 
       <AnimatePresence initial={false}>
         {expanded ? (
@@ -891,49 +888,89 @@ function SecondaryProjectCard({ project }: { project: SecondaryProject }) {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="mt-6 space-y-5 border-t border-[#262624] bg-[#111110] p-5 md:p-6">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {project.pipeline.map((stage, idx) => {
-                  const isSelected = idx === selectedStageIdx;
-                  return (
-                    <button
-                      key={stage.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setSelectedStageIdx(idx)}
-                      className={cn(
-                        "border p-3 text-left transition-colors",
-                        isSelected
-                          ? "border-[#D97757] bg-[#1B1B19] text-[#F4F2EE]"
-                          : "border-[#262624] bg-[#151514] text-[#9A9893] hover:border-[#4A4945] hover:text-[#F4F2EE]"
-                      )}
-                    >
-                      <div className="font-mono text-[10px] tabular-nums text-[#D97757]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </div>
-                      <div className="mt-1 font-mono text-[11px] font-medium text-[#F4F2EE]">
-                        {stage.label}
-                      </div>
-                    </button>
-                  );
-                })}
+            <div className="space-y-6 border-t border-[#262624] bg-[#111110] p-6 md:p-8">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <ul className="max-w-3xl list-disc space-y-2 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#D97757]">
+                  {project.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+
+                {project.repoUrl ? (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 border border-[#262624] bg-[#151514] px-3.5 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EE] uppercase transition-colors hover:border-[#4A4945]"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight
+                      className="size-3.5 text-[#9A9893]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : null}
               </div>
 
-              {activeStage ? (
-                <div className="border border-[#262624] bg-[#151514] p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[#F4F2EE] uppercase">
-                      {activeStage.label}
-                    </span>
-                    <span className="font-mono text-[10px] text-[#D97757]">
-                      {activeStage.tech}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#9A9893]">
-                    {activeStage.detail}
-                  </p>
+              <div className="flex flex-wrap gap-2">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="border border-[#262624] bg-[#151514] px-2.5 py-1 font-mono text-[11px] tracking-[0.06em] text-[#9A9893] uppercase"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div className="space-y-3 border-t border-[#262624] pt-5">
+                <span className="font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+                  ARCHITECTURE BREAKDOWN
+                </span>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {project.pipeline.map((stage, idx) => {
+                    const isSelected = idx === selectedStageIdx;
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedStageIdx(idx)}
+                        className={cn(
+                          "border p-3 text-left transition-colors",
+                          isSelected
+                            ? "border-[#D97757] bg-[#1B1B19] text-[#F4F2EE]"
+                            : "border-[#262624] bg-[#151514] text-[#9A9893] hover:border-[#4A4945] hover:text-[#F4F2EE]"
+                        )}
+                      >
+                        <div className="font-mono text-[10px] tabular-nums text-[#D97757]">
+                          {String(idx + 1).padStart(2, "0")}
+                        </div>
+                        <div className="mt-1 font-mono text-[11px] font-medium text-[#F4F2EE]">
+                          {stage.label}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-              ) : null}
+
+                {activeStage ? (
+                  <div className="border border-[#262624] bg-[#151514] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-[#F4F2EE] uppercase">
+                        {activeStage.label}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#D97757]">
+                        {activeStage.tech}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#9A9893]">
+                      {activeStage.detail}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
 
               <ul className="list-disc space-y-2 border-t border-[#262624] pt-4 pl-4 font-sans text-sm leading-relaxed text-[#9A9893] marker:text-[#D97757]">
                 {project.tradeoffs.map((item) => (
@@ -990,16 +1027,16 @@ export function FlagshipSection() {
           ))}
         </div>
 
-        {/* Secondary Systems (Styled in Editorial Charcoal, queued for Step 3) */}
-        <div className="mt-20 space-y-6 border-t border-[#262624] pt-10">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
-            <span>03 / ADDITIONAL SYSTEMS</span>
-            <span>02 PROJECTS</span>
+        {/* Details.so-Style Editorial Index Rows (03 & 04) */}
+        <div id="systems" className="mt-24 scroll-mt-20 border-t border-[#262624] pt-6">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.08em] text-[#9A9893] uppercase">
+            <span>03 / SYSTEMS INDEX</span>
+            <span>02 PRODUCTION &amp; RESEARCH SYSTEMS</span>
           </div>
 
-          <div className="space-y-6">
+          <div className="divide-y divide-[#262624] border-y border-[#262624]">
             {SECONDARY_PROJECTS.map((project) => (
-              <SecondaryProjectCard key={project.id} project={project} />
+              <SecondaryIndexRow key={project.id} project={project} />
             ))}
           </div>
         </div>
